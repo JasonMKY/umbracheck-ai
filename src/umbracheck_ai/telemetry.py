@@ -19,6 +19,9 @@ VOCAB = {
     "endpoint": {"new_admin", "new_listener", "guard_disabled", "malware_alert"},
 }
 RESPONSE = {
+    "peer_indicator": (2, "Recheck the local feed reference, timing and shared address history."),
+    "siem_alert": (2, "Confirm the Wazuh rule and level against the original alert."),
+    "file_change": (2, "Check the monitored file and verify the deployment approval."),
     "volume_outlier": (
         2,
         "Check transfer approval, backups and service changes before escalation.",
@@ -121,7 +124,36 @@ class Observation:
 def decode(line: bytes, key: bytes) -> Observation | None:
     d = parse(line)
     signature = 0
-    if "event_type" in d:
+    if sum(k in d for k in ("event_type", "id.orig_h", "rule", "ActionType", "source")) != 1:
+        raise ValueError("ambiguous input")
+    if "rule" in d:
+        rule = d["rule"]
+        level, code = rule["level"], rule["id"]
+        if type(level) is not int or not 0 <= level <= 16:
+            raise ValueError("level")
+        if level < 10:
+            return None
+        if (
+            not isinstance(code, str)
+            or not code.isascii()
+            or not code.isdecimal()
+            or not 0 < int(code) <= 999999
+        ):
+            raise ValueError("rule id")
+        source, kind, signature = "wazuh", "siem_alert", int(code)
+        stamp, src, dst = d["timestamp"], d["data"]["srcip"], d["agent"]["ip"]
+        port, proto = 0, "other"
+    elif "ActionType" in d:
+        # Only inbound accepts are comparable to server-side service baselines.
+        if d["ActionType"] not in ("InboundConnectionAccepted", "ConnectionSuccess"):
+            return None
+        inbound = d["ActionType"] == "InboundConnectionAccepted"
+        source, kind = "defender", "flow" if inbound else "connection"
+        stamp, src, dst = d["Timestamp"], d["RemoteIP"], d["LocalIP"]
+        port, proto = d["LocalPort" if inbound else "RemotePort"], d["Protocol"]
+        if not port:
+            raise ValueError("missing port")
+    elif "event_type" in d:
         if d["event_type"] not in ("alert", "flow"):
             return None
         source = "eve"

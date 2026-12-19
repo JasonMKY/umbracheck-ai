@@ -12,6 +12,9 @@ from typing import Any
 from mcp import types
 from mcp.server import MCPServer
 
+from .endpoint import watch
+from .indicators import Indicators
+from .investigation import draft_prompt, investigate, markdown
 from .ledger import Ledger
 from .telemetry import LIMIT, RESPONSE, audit, lines
 
@@ -25,7 +28,7 @@ def ops_server(root: Path) -> MCPServer[None]:
     server: MCPServer[None] = MCPServer(
         "UmbraCheck AI Operations",
         instructions=CAUTION,
-        version="0.2.0",
+        version="0.3.0",
         log_level="ERROR",
     )
 
@@ -80,6 +83,26 @@ def ops_server(root: Path) -> MCPServer[None]:
         with closing(Ledger(root)) as db:
             return {k: {"review": RESPONSE[k][1], "recent": db.hunt(rule=k, limit=3)} for k in keys}
 
+    @server.tool(annotations=READ)
+    def investigate_stages(seq: int) -> dict[str, Any]:
+        """Correlate a finding with ordered related stages, alternatives and control checks."""
+        with closing(Ledger(root)) as db:
+            return investigate(db, seq)
+
+    @server.tool(annotations=READ)
+    def incident_report(seq: int) -> dict[str, Any]:
+        """Read a local Markdown incident brief for review. No remote model requests."""
+        with closing(Ledger(root)) as db:
+            return {"markdown": markdown(investigate(db, seq)), "trust": CAUTION}
+
+    @server.prompt()
+    def draft_incident_report(seq: str) -> str:
+        """Ask your approved client model to draft a cited report from a finding number."""
+        if not seq.isascii() or not seq.isdecimal() or len(seq) > 19:
+            raise ValueError("invalid sequence")
+        with closing(Ledger(root)) as db:
+            return draft_prompt(investigate(db, int(seq)))
+
     return server
 
 
@@ -97,7 +120,24 @@ def main() -> None:
         cp.add_argument("--file", type=Path)
         if cmd == "train":
             cp.add_argument("--reviewed", action="store_true", required=True)
-    cmds.add_parser("status")
+        else:
+            cp.add_argument("--indicators", type=Path, help="Reviewed local IP feed (NDJSON)")
+            cp.add_argument(
+                "--investigate", action="store_true", help="Include a case with each finding"
+            )
+    ep = cmds.add_parser("endpoint", help="Watch local TCP listeners and optional file metadata")
+    ep.add_argument("--asset", default="127.0.0.1", help="Local asset IP used for aliasing only")
+    ep.add_argument("--interval", type=int, default=5, help="Seconds between polls (1 to 3600)")
+    ep.add_argument("--watch", type=Path, help="One approved file to watch for metadata changes")
+    ep.add_argument("--file-only", action="store_true", help="Skip TCP listener monitoring")
+    ep.add_argument("--polls", type=int, default=0, help="Stop after N polls (default continuous)")
+    cmds.add_parser("investigate", help="Explain related findings and control gaps").add_argument(
+        "seq", type=int
+    )
+    report = cmds.add_parser("report", help="Show a Markdown report or write a new file")
+    report.add_argument("seq", type=int, nargs="?", help="Finding number (default latest)")
+    report.add_argument("--output", type=Path, help="New private Markdown file")
+    cmds.add_parser("status", help="Check counts and last intake")
     cmds.add_parser("serve", help="Read-only MCP server over stdio")
     cmds.add_parser("audit").add_argument("config", type=Path)
     cmds.add_parser("verify").add_argument("--head", default="")
@@ -124,29 +164,87 @@ def main() -> None:
             with args.config.open("rb") as src:
                 emit({"servers": audit(src.read(LIMIT + 1)), "scope": "Static review only"})
             return
+        if op == "serve" and not (root / "events.sqlite").is_file():
+            raise SystemExit(
+                "Initialize the workspace with ops monitor before starting analyst MCP."
+            )
         if op == "serve":
             with closing(Ledger(root)) as reader:
                 reader.head()
             ops_server(root).run("stdio")
             return
-        with closing(Ledger(root, writer=op in {"train", "monitor", "triage"})) as db:
+        if (
+            op in ("status", "report", "case", "hunt", "investigate")
+            and not (root / "events.sqlite").is_file()
+        ):
+            raise SystemExit(
+                "No workspace here yet. Try umbracheck-ai start or import approved events with ops monitor --file PATH."
+            )
+        with closing(Ledger(root, writer=op in {"train", "monitor", "triage", "endpoint"})) as db:
             if op in ("train", "monitor"):
+                feed = None
+                if op == "monitor" and args.indicators:
+                    try:
+                        feed = Indicators(args.indicators, db.key)
+                    except (
+                        OSError,
+                        ValueError,
+                        TypeError,
+                        KeyError,
+                        OverflowError,
+                        RecursionError,
+                    ):
+                        raise SystemExit(
+                            "Cannot load indicators. Check the local NDJSON feed and expiry times."
+                        ) from None
                 counts: Counter[str] = Counter()
                 if args.file and (not args.file.is_file() or args.file.is_symlink()):
                     raise ValueError
                 with args.file.open("rb") if args.file else nullcontext(sys.stdin.buffer) as source:
                     for line in lines(source):
-                        r = db.ingest(line, train=op == "train")
+                        r = db.ingest(line, train=op == "train", indicators=feed)
                         counts[r["result"]] += 1
                         if r["result"] == "invalid" and (
                             counts["invalid"] == 1 or counts["invalid"] % 100 == 0
                         ):
                             print("Invalid rows:", counts["invalid"], file=sys.stderr, flush=True)
                         if r.get("record", {}).get("risk"):
-                            emit({"finding": r["record"]})
+                            item = {"finding": r["record"]}
+                            if args.investigate:
+                                item["investigation"] = investigate(db, r["record"]["seq"])
+                            emit(item)
                 emit({"summary": dict(counts), "ledger": db.summary()})
                 if counts["invalid"]:
                     raise SystemExit(2)
+            elif op == "endpoint":
+                try:
+                    for update in watch(
+                        db, args.asset, args.interval, args.watch, args.file_only, args.polls
+                    ):
+                        emit(update)
+                except (OSError, ValueError):
+                    raise SystemExit(
+                        "Endpoint watch stopped. Check permissions and interval. For file metadata alone use --file-only --watch PATH."
+                    ) from None
+            elif op == "investigate":
+                emit(investigate(db, args.seq))
+            elif op == "report":
+                seq = args.seq
+                if seq is None:
+                    recent = db.hunt(minimum=1, limit=1)
+                    if not recent:
+                        raise SystemExit("No findings to report. Check intake with ops status.")
+                    seq = recent[0]["seq"]
+                report_text = markdown(investigate(db, seq))
+                if args.output:
+                    try:
+                        with args.output.open("x", encoding="utf-8") as report_file:
+                            print(report_text, file=report_file)
+                    except FileExistsError:
+                        raise SystemExit("Output exists. Choose a new report filename.") from None
+                    emit({"written": True, "finding": seq})
+                else:
+                    print(report_text)
             elif op == "status":
                 emit(db.summary())
             elif op == "case":

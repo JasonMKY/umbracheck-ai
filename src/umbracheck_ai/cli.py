@@ -20,6 +20,11 @@ def emit(data: Any) -> None:
 
 
 def main() -> None:
+    if sys.argv[1:2] == ["start"]:
+        from .welcome import start
+
+        start()
+        return
     if sys.argv[1:2] == ["ops"]:
         from .operations import main as operations
 
@@ -27,6 +32,7 @@ def main() -> None:
         return
     parser = argparse.ArgumentParser(
         prog="umbracheck-ai",
+        description="New here? Run umbracheck-ai start for a guided demo.",
         epilog="For live monitoring and read-only operations tools, use umbracheck-ai ops --help.",
     )
     parser.add_argument(
