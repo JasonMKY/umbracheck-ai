@@ -20,7 +20,15 @@ def emit(data: Any) -> None:
 
 
 def main() -> None:
-    parser = argparse.ArgumentParser(prog="umbracheck-ai")
+    if sys.argv[1:2] == ["ops"]:
+        from .operations import main as operations
+
+        operations()
+        return
+    parser = argparse.ArgumentParser(
+        prog="umbracheck-ai",
+        epilog="For live monitoring and read-only operations tools, use umbracheck-ai ops --help.",
+    )
     parser.add_argument(
         "mode",
         choices=[
