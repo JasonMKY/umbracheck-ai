@@ -1,0 +1,32 @@
+name: signed-candidate
+on:
+  push:
+    tags: ["v*"]
+permissions: {contents: read}
+jobs:
+  prepare:
+    environment: release
+    permissions: {contents: write, id-token: write}
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with: {persist-credentials: false}
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951
+        with: {version: "0.13.15", python-version: "3.12"}
+      - run: uv sync --frozen
+      - run: uv run --frozen ruff check src tests evals examples
+      - run: uv run --frozen mypy --strict src
+      - run: uv run --frozen pytest --cov=containcheck --cov-fail-under=85
+      - run: uv run --frozen python evals/replay.py
+      - run: uv export --no-dev --frozen --no-emit-project --no-hashes -o requirements.txt
+      - run: uvx pip-audit==2.10.1 -r requirements.txt --no-deps --disable-pip
+      - run: uv build
+      - run: uv export --no-dev --frozen --format cyclonedx1.5 -o dist/sbom.cdx.json
+      - run: cd dist && sha256sum *.whl *.tar.gz *.json > SHA256SUMS
+      - uses: sigstore/gh-action-sigstore-python@790bc6befb9d733738f18d8f895854b453640ec9
+        with:
+          inputs: dist/*
+      - uses: softprops/action-gh-release@76df9a0d4636bcedaa4271df5a97749b18adabf5
+        with:
+          draft: true
+          files: dist/*
