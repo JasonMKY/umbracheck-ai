@@ -1,0 +1,25 @@
+name: Test local AI chat
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  chat:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with: {persist-credentials: false}
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951
+        with: {version: "0.13.15", python-version: "3.12"}
+      - run: uv sync --frozen --no-dev
+      - name: Start Ollama on loopback without mounting files or passing credentials
+        run: |
+          docker run -d --name chat-test -p 127.0.0.1:11434:11434 -e OLLAMA_NO_CLOUD=1 ollama/ollama:0.40.24@sha256:cd4174979a363dc57d8043919fefd71baaaffde0f5fbfb6c42f041195089c314
+          curl --fail --silent --retry 10 --retry-delay 2 --retry-connrefused http://127.0.0.1:11434/api/tags
+          docker exec chat-test ollama pull qwen2.5:0.5b
+      - name: Check two general chat turns followed by an evidence request
+        run: uv run --frozen --no-dev python examples/chat.py qwen2.5:0.5b >> "$GITHUB_STEP_SUMMARY"
+      - name: Remove the disposable model server
+        if: always()
+        run: docker rm -fv chat-test || true

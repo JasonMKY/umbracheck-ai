@@ -1,8 +1,6 @@
 """Guided console. No persistent state, credentials or live actions."""
 
-import argparse
 import json
-import sys
 from collections import Counter
 from contextlib import closing
 from pathlib import Path
@@ -110,24 +108,3 @@ def menu() -> None:
             print("Monitoring saves a private workspace. Stop a live watch with Ctrl+C.")
         else:
             print("Choose a number from 0 through 4.")
-
-
-def start() -> None:
-    import shutil
-
-    parser = argparse.ArgumentParser(prog="umbracheck-ai start", description=__doc__)
-    parser.add_argument("--demo", action="store_true", help="Run the sample and exit")
-    args = parser.parse_args(sys.argv[2:])
-    if args.demo or not (sys.stdin.isatty() and sys.stdout.isatty()):
-        demo()
-        return
-    if (
-        shutil.get_terminal_size().columns > max(map(len, BANNER.splitlines()))
-        and sys.stdout.encoding.lower() == "utf-8"
-    ):
-        print(BANNER)
-    print("UmbraCheck AI  /  Local threat hunting and incident review")
-    try:
-        menu()
-    except (EOFError, KeyboardInterrupt):
-        print("\nExited.")

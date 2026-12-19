@@ -5,7 +5,7 @@
 ▀▄▄▀  █   █  █▄▄▀  █   █  █  █  ▀▄▄▄  █  █  █▄▄▄  ▀▄▄▄  █  ▀▄     █  █  ▄█▄
 ```
 
-<p align="center"><strong>UmbraCheck AI · Local threat hunting and incident response for your terminal</strong></p>
+<p align="center"><strong>UmbraCheck AI · A general-purpose chat assistant for everyday tasks and security operations</strong></p>
 <p align="center">
   <a href="https://github.com/JasonMKY/umbracheck-ai/actions/workflows/ci.yml"><img alt="Build and tests" src="https://github.com/JasonMKY/umbracheck-ai/actions/workflows/ci.yml/badge.svg?branch=main"></a>
   <a href="https://www.python.org/downloads/"><img alt="Python 3.12 to 3.14" src="https://img.shields.io/badge/Python-3.12–3.14-3776AB?logo=python&amp;logoColor=white"></a>
@@ -14,14 +14,16 @@
   <a href="https://github.com/JasonMKY/umbracheck-ai/stargazers"><img alt="GitHub stars" src="https://img.shields.io/github/stars/JasonMKY/umbracheck-ai?style=flat&amp;logo=github"></a>
 </p>
 <p align="center">
-  <a href="#quickstart">Get started</a> · <a href="docs/operations.md">Live monitoring</a> · <a href="docs/operations.md#read-only-analyst-mcp">Analyst MCP</a> · <a href="https://github.com/JasonMKY/umbracheck-ai/actions/workflows/demo.yml">GitHub demo</a>
+  <a href="#quickstart">Get started</a> · <a href="docs/chat.md">Chat guide</a> · <a href="docs/operations.md">Live monitoring</a> · <a href="docs/operations.md#read-only-analyst-mcp">Analyst MCP</a> · <a href="https://github.com/JasonMKY/umbracheck-ai/actions/workflows/demo.yml">GitHub demo</a>
 </p>
 
-UmbraCheck AI turns security events into a timeline, highlights suspicious sequences and recommends checks you can verify. Use it from a terminal or connect an approved AI assistant through the [Model Context Protocol (MCP)](https://modelcontextprotocol.io/). The local demo works without an API key, administrator access or live data.
+Ask UmbraCheck AI to draft a message, explain a technical topic or help plan your day. Then ask “Which alerts need attention?” and follow the evidence from a sign-in to a privilege change, all in the same conversation.
+
+**General AI chat** works with Ollama, the OpenAI API or an existing MCP chat client. **Built-in security chat** works immediately with supported questions and a fictional case. It needs no API key. You choose when to connect a model or open real evidence.
 
 ## Quickstart
 
-**On Windows**, [install uv](https://docs.astral.sh/uv/getting-started/installation/#winget), [download the ZIP](https://github.com/JasonMKY/umbracheck-ai/archive/refs/heads/main.zip), extract it, then double-click **Start-UmbraCheck.cmd**. Press **Enter** for the sample investigation.
+**On Windows**, [install uv](https://docs.astral.sh/uv/getting-started/installation/#winget), [download the ZIP](https://github.com/JasonMKY/umbracheck-ai/archive/refs/heads/main.zip), extract it, then double-click **Start-UmbraCheck.cmd**. Type **/connect** to choose an installed Ollama model, or press **Enter** to investigate a sample case.
 
 **In a terminal** with [uv](https://docs.astral.sh/uv/getting-started/installation/) and Git, try the current main branch in one command.
 
@@ -37,9 +39,30 @@ cd umbracheck-ai
 uv run --frozen umbracheck-ai start
 ```
 
-Choose **1** to investigate five failed sign-ins followed by a successful login and a privilege grant. Look for **Incident review #7** and the evidence numbers **#5, #6, #7**. Choose **2** to review an approved JSON lines file, **3** to inspect an MCP configuration or **4** to see monitoring commands. The menu uses disposable storage. The first setup downloads dependencies. Use `start --demo` for a noninteractive run.
+## Try a conversation
 
-> **Pilot v0.3.0** · A finding is a lead. Verify account ownership and original logs before responding. The menu never enables monitoring or blocking. The optional login and TCP guards protect only services that integrate them. No MCP tool or model controls enforcement.
+| You ask | UmbraCheck does |
+|---|---|
+| “Show urgent alerts” | Lists high-priority findings with record numbers |
+| “Investigate #6” | Explains why the successful sign-in stood out |
+| “What should I do next?” | Suggests checks for the selected finding |
+| “Write an incident report” | Builds a timeline and hardening checklist |
+| “Help me plan a workshop” | Uses your connected model for a general conversation |
+
+The first launch downloads dependencies. Type `/help` to explore, `/menu` for file review and MCP configuration checks, or `/exit` to finish. The original walkthrough is still available with `start --demo`.
+
+### Turn on general AI chat
+
+If you have [Ollama](https://ollama.com/download), use `/connect` or run this example from the checkout with a small test model.
+
+```sh
+ollama pull qwen2.5:0.5b
+uv run --frozen umbracheck-ai chat --ollama qwen2.5:0.5b
+```
+
+Prefer another setup? [Use OpenAI](docs/chat.md#openai-api), [connect your MCP client](docs/chat.md#connect-an-existing-mcp-chat-client) or [open a private workspace](docs/chat.md#work-with-your-own-evidence). General messages go to the provider you choose. For private cases in the terminal, use `/preview` before `/explain` or `/discuss`. Keep secrets out of prompts.
+
+> **Pilot v0.4.0** · Chat cannot execute commands, change the ledger, start monitoring or block traffic. The login and TCP guards remain separate, opt-in service integrations. Verify evidence and model suggestions before acting.
 
 ## Choose a workflow
 
@@ -49,7 +72,7 @@ Choose **1** to investigate five failed sign-ins followed by a successful login 
 | Connect a sensor or SIEM | [Read Suricata, Zeek, Wazuh or Defender JSON lines](docs/operations.md#start-passive-monitoring) |
 | Detect unusual traffic | [Train on reviewed flows](docs/operations.md#detection-engineering-and-machine-learning) and [match an offline indicator feed](docs/operations.md#offline-indicators) |
 | Investigate and respond | [Follow multi-stage findings, review hardening steps and save a report](docs/operations.md#investigations-and-reports) |
-| Work with an AI assistant | [Connect seven read-only tools and a report drafting prompt](docs/operations.md#read-only-analyst-mcp) |
+| Work with an AI assistant | [Connect eight read-only tools and two prompts](docs/operations.md#read-only-analyst-mcp) |
 | Test protection safely | [Limit failed logins](docs/operations.md#opt-in-login-protection) or [quarantine one peer on one TCP service](docs/operations.md#tcp-service-quarantine) |
 | Check a detection | [Run the tests](#run-the-checks) or [try the synthetic MCP lab](#try-the-training-lab) |
 
@@ -78,7 +101,7 @@ The example starts a local MCP process over stdio, reviews the agent and tool ev
 
 ## Connect an MCP client
 
-For an authorized telemetry workspace, use the [seven read-only operations tools](docs/operations.md#read-only-analyst-mcp). The example below starts the separate synthetic lab.
+For an authorized telemetry workspace, use the [eight read-only operations tools](docs/operations.md#read-only-analyst-mcp). The example below starts the separate synthetic lab.
 
 Use a trusted local checkout. Replace `/absolute/umbracheck-ai` with your actual project folder. On Windows you can use forward slashes, for example `C:/Projects/umbracheck-ai`. Give your client the full path to uv if it cannot find the executable.
 

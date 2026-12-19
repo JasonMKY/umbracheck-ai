@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.4.0 · Conversational assistant · 19 December 2026
+
+- Open chat from `start` and the Windows launcher. Use `/menu` or `start --menu` for the previous interface. `start --demo` and the default stdio server still work.
+- Add multi-turn Ollama and OpenAI chat. Keep general history and explicitly selected case discussions separate. No provider is enabled by default.
+- Ask about findings, timelines, responses, hardening, detection rules, evidence integrity and bundled CVEs locally. Read a workspace or temporarily import JSON lines.
+- Add the `security_assistant` prompt, `ask_analyst` tool and `chat --mcp` for approved MCP clients. The training lab remains separate.
+- Add provider contract tests, an optional real Ollama integration workflow and Windows chat checks.
+
 ## 0.3.0 · Guided investigations · 18 December 2026
 
 - Add `start`, a disposable incident walkthrough, local file review and a Windows launcher. Existing stdio startup stays silent.

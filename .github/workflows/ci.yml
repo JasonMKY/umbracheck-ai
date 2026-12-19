@@ -50,4 +50,4 @@ jobs:
         shell: cmd
         run: call Start-UmbraCheck.cmd < NUL
       - name: Check Windows listeners and analyst workflows
-        run: uv run --frozen pytest -q tests/test_analyst.py
+        run: uv run --frozen pytest -q tests/test_analyst.py tests/test_chat.py
