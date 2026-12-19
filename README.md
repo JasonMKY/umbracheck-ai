@@ -1,29 +1,59 @@
-# UmbraCheck AI
-
-UmbraCheck AI is a local, open-source threat hunting and incident review engine with a read-only [Model Context Protocol (MCP)](https://modelcontextprotocol.io/docs/2026-07-28/getting-started/intro) interface. It checks streaming security events, learns normal network behavior from reviewed examples and helps analysts investigate suspicious activity.
-
-**Version 0.2.0 is a pilot.** Monitoring requires an authorized event feed. The optional application guard can temporarily stop repeated failed login requests on one configured route. Blocking defaults to off. No model or log entry can issue a block.
-
-[Operations guide](docs/operations.md) · [Quickstart](#quickstart) · [MCP clients](#connect-an-mcp-client) · [Tests](#run-the-checks) · [Apache 2.0](LICENSE)
-
-## What runs autonomously?
-
-| Workflow | What the engine does | What an analyst decides |
-|---|---|---|
-| SOC and SecOps | Read live Suricata EVE and Zeek JSON streams, prioritize findings and correlate events | Confirm coverage, escalate or dismiss |
-| Threat hunting | Identify unusual services and transfers using a learned baseline, then expose related evidence through MCP | Validate the baseline and investigate alternate explanations |
-| Incident response and forensics | Build timelines, record triage history and verify a hash chain over normalized records | Preserve source evidence, confirm impact and approve closure |
-| Detection engineering | Repeat rule tests, replay benign controls and show evidence behind a finding | Tune logic and validate against held-out traffic |
-| Security engineering | Check a local MCP configuration and report endpoint or agent signals provided by a trusted adapter | Review controls and enable any application restrictions |
-
-**Try the two operations checks** after installing the project. The examples use temporary data and an isolated loopback app. No API keys or administrator access are required.
-
-```sh
-uv run --frozen python examples/hunt.py
-uv run --frozen python examples/defense.py
+```text
+██╗ ██╗███╗ ███╗████╗ ████╗   ███╗  ████╗██╗██╗█████╗ ████╗██╗ ██╗   ███╗ ██╗
+██║ ██║████████║██╔██╗██╔██╗ ██╔██╗██╔══╝██║██║██╔══╝██╔══╝██║██╔╝  ██╔██╗██║
+██║ ██║██╔██╔██║████╔╝████╔╝ █████║██║   █████║████╗ ██║   ████╔╝   █████║██║
+██║ ██║██║╚═╝██║██╔██╗██╔██╗ ██╔██║██║   ██╔██║██╔═╝ ██║   ██╔██╗   ██╔██║██║
+╚████╔╝██║   ██║████╔╝██║ ██╗██║██║╚████╗██║██║█████╗╚████╗██║ ██╗  ██║██║██║
+ ╚═══╝ ╚═╝   ╚═╝╚═══╝ ╚═╝ ╚═╝╚═╝╚═╝ ╚═══╝╚═╝╚═╝╚════╝ ╚═══╝╚═╝ ╚═╝  ╚═╝╚═╝╚═╝
 ```
 
-The [operations runbook](docs/operations.md) covers live feeds, PowerShell, training, evidence review, MCP setup and rollback. No packet capture, firewall changes or live deployment occur when you install the package.
+<p align="center"><strong>UmbraCheck AI · Local threat hunting and incident response for your terminal</strong></p>
+<p align="center">
+  <a href="https://github.com/JasonMKY/umbracheck-ai/actions/workflows/ci.yml"><img alt="Build and tests" src="https://github.com/JasonMKY/umbracheck-ai/actions/workflows/ci.yml/badge.svg?branch=main"></a>
+  <a href="https://www.python.org/downloads/"><img alt="Python 3.12 to 3.14" src="https://img.shields.io/badge/Python-3.12–3.14-3776AB?logo=python&amp;logoColor=white"></a>
+  <a href="docs/clients.md"><img alt="Docker optional" src="https://img.shields.io/badge/Docker-optional-2496ED?logo=docker&amp;logoColor=white"></a>
+  <a href="LICENSE"><img alt="Apache License 2.0" src="https://img.shields.io/badge/License-Apache_2.0-238636"></a>
+  <a href="https://github.com/JasonMKY/umbracheck-ai/stargazers"><img alt="GitHub stars" src="https://img.shields.io/github/stars/JasonMKY/umbracheck-ai?style=flat&amp;logo=github"></a>
+</p>
+<p align="center">
+  <a href="#quickstart">Get started</a> · <a href="docs/operations.md">Live monitoring</a> · <a href="docs/operations.md#read-only-analyst-mcp">Analyst MCP</a> · <a href="https://github.com/JasonMKY/umbracheck-ai/actions/workflows/demo.yml">GitHub demo</a>
+</p>
+
+UmbraCheck AI turns security events into a timeline, highlights suspicious sequences and recommends checks you can verify. Use it from a terminal or connect an approved AI assistant through the [Model Context Protocol (MCP)](https://modelcontextprotocol.io/). The local demo works without an API key, administrator access or live data.
+
+## Quickstart
+
+**On Windows**, [install uv](https://docs.astral.sh/uv/getting-started/installation/#winget), [download the ZIP](https://github.com/JasonMKY/umbracheck-ai/archive/refs/heads/main.zip), extract it, then double-click **Start-UmbraCheck.cmd**. Press **Enter** for the sample investigation.
+
+**In a terminal** with [uv](https://docs.astral.sh/uv/getting-started/installation/) and Git, try the current main branch in one command.
+
+```sh
+uvx --python 3.12 --from git+https://github.com/JasonMKY/umbracheck-ai.git@main umbracheck-ai start
+```
+
+For a repeatable setup with the repository lockfile, use the checkout instead. If you already have the project folder, run just the last command from that folder.
+
+```sh
+git clone https://github.com/JasonMKY/umbracheck-ai.git
+cd umbracheck-ai
+uv run --frozen umbracheck-ai start
+```
+
+Choose **1** to investigate five failed sign-ins followed by a successful login and a privilege grant. Look for **Incident review #7** and the evidence numbers **#5, #6, #7**. Choose **2** to review an approved JSON lines file, **3** to inspect an MCP configuration or **4** to see monitoring commands. The menu uses disposable storage. The first setup downloads dependencies. Use `start --demo` for a noninteractive run.
+
+> **Pilot v0.3.0** · A finding is a lead. Verify account ownership and original logs before responding. The menu never enables monitoring or blocking. The optional login and TCP guards protect only services that integrate them. No MCP tool or model controls enforcement.
+
+## Choose a workflow
+
+| I want to… | Start here |
+|---|---|
+| Watch my endpoint | [Watch TCP listeners on Windows or Linux, or track one file](docs/operations.md#endpoint-watch) |
+| Connect a sensor or SIEM | [Read Suricata, Zeek, Wazuh or Defender JSON lines](docs/operations.md#start-passive-monitoring) |
+| Detect unusual traffic | [Train on reviewed flows](docs/operations.md#detection-engineering-and-machine-learning) and [match an offline indicator feed](docs/operations.md#offline-indicators) |
+| Investigate and respond | [Follow multi-stage findings, review hardening steps and save a report](docs/operations.md#investigations-and-reports) |
+| Work with an AI assistant | [Connect seven read-only tools and a report drafting prompt](docs/operations.md#read-only-analyst-mcp) |
+| Test protection safely | [Limit failed logins](docs/operations.md#opt-in-login-protection) or [quarantine one peer on one TCP service](docs/operations.md#tcp-service-quarantine) |
+| Check a detection | [Run the tests](#run-the-checks) or [try the synthetic MCP lab](#try-the-training-lab) |
 
 ## What about AI-assisted attacks?
 
@@ -31,14 +61,9 @@ Misuse of AI security tools such as [HexStrike AI](https://blog.checkpoint.com/e
 
 The default training lab stays separate. It uses fictional events to show why a revocation receipt alone cannot prove access stopped. Its 21 tools and simulated approvals never operate on the live workspace.
 
-## Quickstart
-
-Use Python 3.12 and [uv](https://docs.astral.sh/uv/getting-started/installation/). If you already downloaded the source, start in the project folder and skip the first two commands.
+## Try the training lab
 
 ```sh
-git clone https://github.com/JasonMKY/umbracheck-ai.git
-cd umbracheck-ai
-uv sync --frozen
 uv run --frozen python examples/review.py
 ```
 
@@ -51,11 +76,11 @@ The example starts a local MCP process over stdio, reviews the agent and tool ev
 | `gap` | No subsequent record | `insufficient_evidence` |
 | `unrelated` | Denial on a different session | `insufficient_evidence` |
 
-**Run on GitHub** — The workflow also checks the streaming monitor and the temporary login guard. When Actions is enabled, maintainers can open **Actions → Replay the MCP demo → Run workflow** on the default branch. Read the job summary. The [workflow](.github/workflows/demo.yml) takes no user input, requires no repository secrets and starts no persistent service. You can also run it on a fork with Actions enabled. [GitHub instructions](https://docs.github.com/en/actions/how-tos/manage-workflow-runs/manually-run-a-workflow).
+**Run on GitHub** · The workflow also checks the streaming monitor, guided incident review and both temporary service guards. When Actions is enabled, maintainers can open **Actions → Replay the MCP demo → Run workflow** on the default branch. Read the job summary. The [workflow](.github/workflows/demo.yml) takes no user input, requires no repository secrets and starts no persistent service. You can also run it on a fork with Actions enabled. [GitHub instructions](https://docs.github.com/en/actions/how-tos/manage-workflow-runs/manually-run-a-workflow).
 
 ## Connect an MCP client
 
-For an authorized telemetry workspace, use the [five read-only operations tools](docs/operations.md#read-only-analyst-mcp). The example below starts the separate synthetic lab.
+For an authorized telemetry workspace, use the [seven read-only operations tools](docs/operations.md#read-only-analyst-mcp). The example below starts the separate synthetic lab.
 
 Use a trusted local checkout. Replace `/absolute/umbracheck-ai` with your actual project folder. On Windows you can use forward slashes, for example `C:/Projects/umbracheck-ai`. Give your client the full path to uv if it cannot find the executable.
 
