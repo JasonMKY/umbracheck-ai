@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.3.0 · Guided investigations · 18 December 2026
+
+- Add `start`, a disposable incident walkthrough, local file review and a Windows launcher. Existing stdio startup stays silent.
+- Monitor local TCP listeners on Windows and Linux and watch metadata for one chosen file. Accept selected Wazuh and Defender JSON records and an expiring, operator-reviewed IP feed.
+- Correlate ordered findings, prioritize hardening checks and generate local Markdown briefs. Two more read-only analyst tools and one prompt support client-assisted drafting.
+- Add an opt-in, time-limited TCP service guard and a loopback example covering observation, refusal and release. No host firewall changes.
+- Preserve version 0.2 workspaces. New observations may carry indicator metadata. Reingesting an identical source row still skips it.
+
 ## 0.2.0 · Operations pilot · 18 December 2026
 
 - Add passive Suricata and Zeek JSON intake, operator-supplied structured events, local anomaly detection, evidence timelines, append-only reviews and integrity checks.

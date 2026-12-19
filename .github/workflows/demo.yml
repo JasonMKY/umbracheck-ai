@@ -25,3 +25,7 @@ jobs:
         run: uv run --frozen python examples/hunt.py >> "$GITHUB_STEP_SUMMARY"
       - name: Verify temporary login protection on loopback
         run: uv run --frozen python examples/defense.py >> "$GITHUB_STEP_SUMMARY"
+      - name: Review the fictional sign-in sequence
+        run: uv run --frozen --no-dev umbracheck-ai start --demo >> "$GITHUB_STEP_SUMMARY"
+      - name: Check TCP observation, refusal and release on loopback
+        run: uv run --frozen --no-dev python examples/quarantine.py >> "$GITHUB_STEP_SUMMARY"

@@ -13,6 +13,7 @@ from dataclasses import asdict
 from pathlib import Path
 from typing import Any
 
+from .indicators import Indicators
 from .telemetry import RESPONSE, Observation, decode
 
 ZERO = "0" * 64
@@ -24,6 +25,8 @@ risk INTEGER NOT NULL,raw_hash TEXT UNIQUE,body TEXT NOT NULL,digest TEXT NOT NU
 CREATE INDEX IF NOT EXISTS actor ON records(peer,asset,ts);
 CREATE INDEX IF NOT EXISTS service ON records(kind,asset,proto,port);
 CREATE INDEX IF NOT EXISTS history ON records(kind,asset,proto,seq);
+CREATE INDEX IF NOT EXISTS review_actor ON records(peer,asset,seq)
+WHERE kind='review';
 CREATE INDEX IF NOT EXISTS priority ON records(risk,seq);
 CREATE TABLE IF NOT EXISTS head(id INTEGER PRIMARY KEY CHECK(id=1),n INTEGER,tag TEXT);
 INSERT OR IGNORE INTO head VALUES(1,0,printf('%064d',0));
@@ -217,16 +220,25 @@ class Ledger:
             "baseline": model,
         }
 
-    def ingest(self, line: bytes, *, train: bool = False) -> dict[str, Any]:
+    def ingest(
+        self, line: bytes, *, train: bool = False, indicators: Indicators | None = None
+    ) -> dict[str, Any]:
         if not self.writer:
             raise PermissionError
         try:
             e = decode(line, self.key)
         except (ValueError, TypeError, KeyError, OverflowError, RecursionError, OSError):
             return {"result": "invalid"}
-        if e is None or (
-            train and (e.kind != "flow" or not e.port or e.proto not in ("udp", "tcp"))
-        ):
+        if e is None:
+            return {"result": "ignored"}
+        return self.store(e, train=train, indicators=indicators)
+
+    def store(
+        self, e: Observation, *, train: bool = False, indicators: Indicators | None = None
+    ) -> dict[str, Any]:
+        if not self.writer:
+            raise PermissionError
+        if train and (e.kind != "flow" or not e.port or e.proto not in ("udp", "tcp")):
             return {"result": "ignored"}
         with self.db:
             self.db.execute("BEGIN IMMEDIATE")
@@ -235,7 +247,12 @@ class Ledger:
             if train:
                 event = self.append({**asdict(e), "kind": "training", "risk": 0, "rules": []})
             else:
-                event = self.append({**asdict(e), **self.assess(e)})
+                data = {**asdict(e), **self.assess(e)}
+                if indicators and (hit := indicators.match(e)):
+                    data["indicator"] = hit
+                    data["rules"].append("peer_indicator")
+                    data["risk"] = max(data["risk"], RESPONSE["peer_indicator"][0])
+                event = self.append(data)
             return {"result": "stored", "record": event}
 
     def triage(self, seq: int, status: str) -> dict[str, Any]:
@@ -325,9 +342,9 @@ class Ledger:
             (d["peer"], d["asset"], d["ts"] - 300, d["ts"] + 300, d["ts"]),
         )
         reviews = self.db.execute(
-            """SELECT body FROM records WHERE kind='review'
+            """SELECT body FROM records WHERE kind='review' AND peer=? AND asset=?
             AND json_extract(body,'$.ref')=? ORDER BY seq DESC LIMIT 10""",
-            (seq,),
+            (d["peer"], d["asset"], seq),
         )
         return {
             "finding": {**d, "digest": row[1]},

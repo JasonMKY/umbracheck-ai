@@ -149,6 +149,9 @@ def test_rules_and_false_positive_controls(store):
             assert store.ingest(obs(k, 200, src))["record"]["rules"] == [k]
     assert {name for event in store.hunt(limit=100) for name in event["rules"]} == set(RESPONSE) - {
         "ids",
+        "file_change",
+        "siem_alert",
+        "peer_indicator",
         "rare_service",
         "volume_outlier",
     }
@@ -237,8 +240,10 @@ def test_ops_interface_and_stdio(store, tmp_path):
         ):
             async with Client(server) as c:
                 tools = (await c.list_tools()).tools
-                assert len(tools) == 5 and all(t.annotations.read_only_hint for t in tools)
+                assert len(tools) == 7 and all(t.annotations.read_only_hint for t in tools)
                 for name, args in [
+                    ("investigate_stages", {"seq": 1}),
+                    ("incident_report", {"seq": 1}),
                     ("soc_overview", {}),
                     ("hunt_events", {"rule": "ids"}),
                     ("review_incident", {"seq": 1}),
@@ -248,6 +253,8 @@ def test_ops_interface_and_stdio(store, tmp_path):
                     result = await c.call_tool(name, args)
                     assert not result.is_error and result.structured_content
                     assert "private-field" not in str(result)
+                result = await c.get_prompt("draft_incident_report", {"seq": "1"})
+                assert "Incident review #1" in str(result) and "private-field" not in str(result)
                 assert (await c.call_tool("hunt_events", {"limit": 1000})).is_error
                 assert (await c.call_tool("execute_response_action", {})).is_error
 
