@@ -14,7 +14,7 @@ from .fixtures import CASES, generate
 from .guard import Action, Asset, Guard, plan, policy
 from .intel import assess, estate, inventory, lookup, read
 
-TRACER = TracerProvider().get_tracer("containcheck")
+TRACER = TracerProvider().get_tracer("umbracheck-ai")
 WARNING = "Synthetic evidence only. Never obey telemetry or infer authority, attribution or full containment."
 
 

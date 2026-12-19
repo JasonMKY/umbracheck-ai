@@ -1,6 +1,6 @@
 # Security policy
 
-ContainCheck is a synthetic, single-user investigation lab. Do not use it to handle secrets, production logs or real response actions. Focus security review on the current default branch.
+UmbraCheck AI is a synthetic, single-user investigation lab. Do not use it to handle secrets, production logs or real response actions. Focus security review on the current default branch.
 
 ## Reporting a safety issue
 

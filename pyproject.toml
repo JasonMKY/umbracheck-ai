@@ -2,9 +2,9 @@
 requires = ["hatchling==1.33.0"]
 build-backend = "hatchling.build"
 [project]
-name = "containcheck"
+name = "umbracheck-ai"
 version = "0.1.0"
-description = "A synthetic, local MCP lab for reviewing incident evidence"
+description = "UmbraCheck AI, a defensive MCP lab for simulated AI-assisted attacks and MCP misuse"
 readme = "README.md"
 license = "Apache-2.0"
 requires-python = ">=3.12,<3.15"
@@ -13,7 +13,7 @@ dependencies = [
  "PyYAML==6.0.5","opentelemetry-sdk==1.46.2","PyJWT==2.15.1","uvicorn==0.58.0"
 ]
 [project.scripts]
-containcheck = "containcheck.cli:main"
+umbracheck-ai = "umbracheck_ai.cli:main"
 [dependency-groups]
 dev = ["pytest==9.2.0","pytest-cov==7.1.0","hypothesis==6.177.1","mypy==2.5.0","ruff==0.17.8","types-PyYAML==6.0.12.20261217","httpx==0.28.1"]
 [tool.mypy]

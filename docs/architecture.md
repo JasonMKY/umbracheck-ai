@@ -1,4 +1,4 @@
-# ContainCheck architecture
+# UmbraCheck AI architecture
 
 [ASSUMPTION] One local analyst, one fictional client, one identity incident at a time. Start with a decision the reviewer can check. Did the application still accept access after the identity service accepted a revocation? An automated actor, a manual test and ordinary software may produce the same signals.
 
@@ -13,7 +13,7 @@ flowchart TD
   A["Fictional edge, identity, app and process events"] --> B["Validate and partition"]
   B --> C["DuckDB evidence store"]
   C --> D["Correlate and check outcomes"]
-  D --> E["ContainCheck MCP server"]
+  D --> E["UmbraCheck AI MCP server"]
   F["Investigator or analyst MCP client"] --> E
   F -.-> G["Reviewed third-party MCP servers"]
   G -.-> H["Customer SIEM, EDR, WAF and IdP"]

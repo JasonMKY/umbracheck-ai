@@ -70,7 +70,7 @@ class Lab(MCPServer[None]):
             else None
         )
         super().__init__(
-            "ContainCheck",
+            "UmbraCheck AI",
             version="0.1.0",
             instructions=WARNING,
             auth=auth,
@@ -79,7 +79,7 @@ class Lab(MCPServer[None]):
         )
         self.svc = svc
         for name, data in resources().items():
-            self.resource("containcheck://lab/" + name, name=name, mime_type="application/json")(
+            self.resource("umbracheck-ai://lab/" + name, name=name, mime_type="application/json")(
                 reader(data)
             )
         for name, body in PROMPTS.items():
@@ -103,7 +103,7 @@ class Lab(MCPServer[None]):
                     idempotent_hint=k not in MUTATIONS,
                     open_world_hint=False,
                 ),
-                _meta={"containcheck.dev/requestsPerMinute": cap(k)},
+                _meta={"io.github.jasonmky.umbracheck-ai/requestsPerMinute": cap(k)},
             )
             for k, (model, desc) in self.svc.tools.items()
         ]

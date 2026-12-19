@@ -20,7 +20,7 @@ def emit(data: Any) -> None:
 
 
 def main() -> None:
-    parser = argparse.ArgumentParser(prog="containcheck")
+    parser = argparse.ArgumentParser(prog="umbracheck-ai")
     parser.add_argument(
         "mode",
         choices=[

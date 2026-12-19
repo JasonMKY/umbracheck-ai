@@ -14,14 +14,14 @@ from hypothesis import strategies as st
 from mcp import Client, StdioServerParameters
 from starlette.testclient import TestClient
 
-from containcheck.cli import main
-from containcheck.detection import CAT, detect, replay, verify
-from containcheck.events import Event, Store, load, ordered
-from containcheck.fixtures import CASES, EXPECTED, generate
-from containcheck.guard import Guard, plan, setup, webhook
-from containcheck.intel import estate
-from containcheck.server import AUD, Lab, Verifier
-from containcheck.service import MUTATIONS, TOOLS, Service
+from umbracheck_ai.cli import main
+from umbracheck_ai.detection import CAT, detect, replay, verify
+from umbracheck_ai.events import Event, Store, load, ordered
+from umbracheck_ai.fixtures import CASES, EXPECTED, generate
+from umbracheck_ai.guard import Guard, plan, setup, webhook
+from umbracheck_ai.intel import estate
+from umbracheck_ai.server import AUD, Lab, Verifier
+from umbracheck_ai.service import MUTATIONS, TOOLS, Service
 
 
 @pytest.fixture
@@ -221,14 +221,14 @@ def test_sdk_and_stdio():
     async def go():
         for conn in (
             Lab(Service()),
-            StdioServerParameters(command=sys.executable, args=["-m", "containcheck.cli", "serve"]),
+            StdioServerParameters(command=sys.executable, args=["-m", "umbracheck_ai.cli", "serve"]),
         ):
             async with Client(conn) as client:
                 tools = (await client.list_tools()).tools
                 assert len(tools) == 21 and all(t.output_schema and t.annotations for t in tools)
                 assert len((await client.list_prompts()).prompts) == 4
                 assert len((await client.list_resources()).resources) == 6
-                assert (await client.read_resource("containcheck://lab/policy")).contents
+                assert (await client.read_resource("umbracheck-ai://lab/policy")).contents
                 assert (await client.get_prompt("containment_review")).messages
                 answer = await client.call_tool("verify_containment", {"case": "intrusion"})
                 assert answer.structured_content["data"]["outcome"] == "continued"
@@ -290,7 +290,7 @@ def test_http():
 
 @pytest.mark.parametrize("mode", ["demo", "evaluate", "inspect"])
 def test_command(mode, monkeypatch, capsys):
-    monkeypatch.setattr(sys, "argv", ["containcheck", mode])
+    monkeypatch.setattr(sys, "argv", ["umbracheck-ai", mode])
     main()
     assert json.loads(capsys.readouterr().out)
 
@@ -335,7 +335,7 @@ def test_fresh_case_store():
 
 def test_cli_init(tmp_path, monkeypatch, capsys):
     args = [
-        "containcheck",
+        "umbracheck-ai",
         "init",
         "--state",
         str(tmp_path / "state"),
@@ -346,9 +346,9 @@ def test_cli_init(tmp_path, monkeypatch, capsys):
     main()
     pin = json.loads(capsys.readouterr().out)["CC_PIN"]
     monkeypatch.setenv("CC_PIN", pin)
-    monkeypatch.setattr(sys, "argv", ["containcheck", "export", *args[2:]])
+    monkeypatch.setattr(sys, "argv", ["umbracheck-ai", "export", *args[2:]])
     main()
     assert (tmp_path / "state" / "blocklist.lab.json").exists()
-    monkeypatch.setattr(sys, "argv", ["containcheck", "approve", *args[2:], "--request", "X"])
+    monkeypatch.setattr(sys, "argv", ["umbracheck-ai", "approve", *args[2:], "--request", "X"])
     with pytest.raises(SystemExit):
         main()

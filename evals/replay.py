@@ -2,8 +2,8 @@
 
 import json
 
-from containcheck.detection import evaluate
-from containcheck.fixtures import CASES
+from umbracheck_ai.detection import evaluate
+from umbracheck_ai.fixtures import CASES
 
 result = evaluate()
 print(json.dumps(result, indent=2))
