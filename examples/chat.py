@@ -22,12 +22,23 @@ def main(name: str) -> None:
             raise RuntimeError("Missing local evidence or unexpected model call")
         if db.head() != before:
             raise RuntimeError("Unexpected change to evidence")
+        # Exercise the second wire format against the same local model, without credentials.
+        gateway = Assistant("custom", name, base_url="http://127.0.0.1:11434/v1")
+        c.switch(gateway)
+        if bot.history or gateway.history:
+            raise RuntimeError("A provider switch retained general messages")
+        c.reply("Describe the color green briefly.")
+        if len(gateway.history) != 2 or not gateway.history[-1]["content"].strip():
+            raise RuntimeError("Expected a reply over the compatible endpoint")
+        if db.head() != before:
+            raise RuntimeError("Unexpected change to evidence after switching")
         # Never echo arbitrary model output into a CI command stream or published summary.
         print("## UmbraCheck AI · general chat and security review\n")
         print(
             "The local model completed two conversation turns. A follow-up investigation "
             "cited records #5, #6 and #7 without changing the ledger or general model history. "
-            "This checks integration only. Generated answer quality requires separate review."
+            "Switching to Custom cleared the session and the same model also answered via "
+            "the OpenAI-compatible chat endpoint. This checks integration only, not answer quality."
         )
 
 
