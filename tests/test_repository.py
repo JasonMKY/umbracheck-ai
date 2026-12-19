@@ -7,9 +7,9 @@ from pathlib import Path
 
 from mcp import Client
 
-from containcheck.detection import CAT
-from containcheck.server import Lab
-from containcheck.service import Service
+from umbracheck_ai.detection import CAT
+from umbracheck_ai.server import Lab
+from umbracheck_ai.service import Service
 
 ROOT = Path(__file__).parents[1]
 
@@ -40,7 +40,31 @@ def test_markdown_and_catalog_links():
 
 
 def test_reference_notices_present():
-    folder = ROOT / "src/containcheck/data/licenses"
+    folder = ROOT / "src/umbracheck_ai/data/licenses"
     assert "The MITRE Corporation" in (folder / "MITRE.txt").read_text(encoding="utf-8")
     assert "Creative Commons" in (folder / "KEV.txt").read_text(encoding="utf-8")
     assert (ROOT / "LICENSE").read_text(encoding="utf-8").strip().startswith("Apache License")
+
+
+def test_package_and_server_identity():
+    import tomllib
+    from importlib import metadata
+
+    config = tomllib.loads((ROOT / "pyproject.toml").read_text(encoding="utf-8"))
+    assert config["project"]["name"] == "umbracheck-ai"
+    entry = next(
+        item
+        for item in metadata.distribution("umbracheck-ai").entry_points
+        if item.group == "console_scripts" and item.name == "umbracheck-ai"
+    )
+    assert entry.value == "umbracheck_ai.cli:main"
+    assert callable(entry.load())
+
+    async def check():
+        async with Client(Lab(Service())) as client:
+            assert client.server_info.name == "UmbraCheck AI"
+            resources = (await client.list_resources()).resources
+            assert len(resources) == 6
+            assert all(str(r.uri).startswith("umbracheck-ai://lab/") for r in resources)
+
+    asyncio.run(check())
