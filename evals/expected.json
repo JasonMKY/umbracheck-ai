@@ -1,0 +1,122 @@
+{
+  "cases": [
+    {
+      "case": "intrusion",
+      "label": "intrusion",
+      "expected": [
+        "adapt",
+        "breadth",
+        "cadence",
+        "canary",
+        "edge",
+        "gateway",
+        "lateral",
+        "lineage",
+        "parallel",
+        "reset",
+        "return",
+        "spray",
+        "stuffing",
+        "velocity"
+      ],
+      "observed": [
+        "adapt",
+        "breadth",
+        "cadence",
+        "canary",
+        "edge",
+        "gateway",
+        "lateral",
+        "lineage",
+        "parallel",
+        "reset",
+        "return",
+        "spray",
+        "stuffing",
+        "velocity"
+      ],
+      "missing": [],
+      "extra": [],
+      "outcome": "continued"
+    },
+    {
+      "case": "scanner",
+      "label": "control",
+      "expected": [
+        "breadth",
+        "cadence"
+      ],
+      "observed": [
+        "breadth",
+        "cadence"
+      ],
+      "missing": [],
+      "extra": [],
+      "outcome": "insufficient_evidence"
+    },
+    {
+      "case": "uptime",
+      "label": "control",
+      "expected": [
+        "cadence"
+      ],
+      "observed": [
+        "cadence"
+      ],
+      "missing": [],
+      "extra": [],
+      "outcome": "insufficient_evidence"
+    },
+    {
+      "case": "load",
+      "label": "control",
+      "expected": [
+        "parallel"
+      ],
+      "observed": [
+        "parallel"
+      ],
+      "missing": [],
+      "extra": [],
+      "outcome": "insufficient_evidence"
+    },
+    {
+      "case": "partner",
+      "label": "control",
+      "expected": [],
+      "observed": [],
+      "missing": [],
+      "extra": [],
+      "outcome": "insufficient_evidence"
+    },
+    {
+      "case": "denied",
+      "label": "control",
+      "expected": [],
+      "observed": [],
+      "missing": [],
+      "extra": [],
+      "outcome": "denied_for_observation"
+    },
+    {
+      "case": "gap",
+      "label": "control",
+      "expected": [],
+      "observed": [],
+      "missing": [],
+      "extra": [],
+      "outcome": "insufficient_evidence"
+    },
+    {
+      "case": "unrelated",
+      "label": "control",
+      "expected": [],
+      "observed": [],
+      "missing": [],
+      "extra": [],
+      "outcome": "insufficient_evidence"
+    }
+  ],
+  "matches": 8,
+  "caution": "Fixture agreement is not field accuracy. Benign activity can trigger signals."
+}
