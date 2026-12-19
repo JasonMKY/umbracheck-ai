@@ -240,8 +240,9 @@ def test_ops_interface_and_stdio(store, tmp_path):
         ):
             async with Client(server) as c:
                 tools = (await c.list_tools()).tools
-                assert len(tools) == 7 and all(t.annotations.read_only_hint for t in tools)
+                assert len(tools) == 8 and all(t.annotations.read_only_hint for t in tools)
                 for name, args in [
+                    ("ask_analyst", {"question": "Why was it flagged?", "focus": 1}),
                     ("investigate_stages", {"seq": 1}),
                     ("incident_report", {"seq": 1}),
                     ("soc_overview", {}),
