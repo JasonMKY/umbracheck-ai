@@ -190,7 +190,7 @@ wheels = [
 
 [[package]]
 name = "umbracheck-ai"
-version = "0.1.0"
+version = "0.2.0"
 source = { editable = "." }
 dependencies = [
     { name = "cryptography" },
@@ -200,6 +200,7 @@ dependencies = [
     { name = "pydantic" },
     { name = "pyjwt" },
     { name = "pyyaml" },
+    { name = "starlette" },
     { name = "uvicorn" },
 ]
 
@@ -223,6 +224,7 @@ requires-dist = [
     { name = "pydantic", specifier = "==2.14.4" },
     { name = "pyjwt", specifier = "==2.15.1" },
     { name = "pyyaml", specifier = "==6.0.5" },
+    { name = "starlette", specifier = "==1.11.1" },
     { name = "uvicorn", specifier = "==0.58.0" },
 ]
 

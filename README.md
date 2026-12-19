@@ -1,22 +1,35 @@
 # UmbraCheck AI
 
-UmbraCheck AI is an open-source [Model Context Protocol (MCP)](https://modelcontextprotocol.io/docs/2026-07-28/getting-started/intro) server for practicing how to investigate AI-assisted attacks and misuse of MCP tools. It runs locally on fictional data, with no API keys or customer logs.
+UmbraCheck AI is a local, open-source threat hunting and incident review engine with a read-only [Model Context Protocol (MCP)](https://modelcontextprotocol.io/docs/2026-07-28/getting-started/intro) interface. It checks streaming security events, learns normal network behavior from reviewed examples and helps analysts investigate suspicious activity.
 
-**Can you tell whether a block worked?** In the sample incident, an MCP process launches a scanner and a host contacts a model gateway. At 09:05 UTC an identity provider revokes a session. At 09:08 the application accepts that same session. UmbraCheck AI flags continued access. Take out the application record and the answer changes to insufficient evidence.
+**Version 0.2.0 is a pilot.** Monitoring requires an authorized event feed. The optional application guard can temporarily stop repeated failed login requests on one configured route. Blocking defaults to off. No model or log entry can issue a block.
 
-[Quickstart](#quickstart) · [MCP clients](#connect-an-mcp-client) · [Tool reference](docs/spec.md) · [Detection catalog](docs/catalog.md) · [Contribute](CONTRIBUTING.md) · [Apache 2.0](LICENSE)
+[Operations guide](docs/operations.md) · [Quickstart](#quickstart) · [MCP clients](#connect-an-mcp-client) · [Tests](#run-the-checks) · [Apache 2.0](LICENSE)
 
-## What can it defend against?
+## What runs autonomously?
 
-Use the lab to practice spotting behavior that could accompany abuse of AI security tools, including frameworks such as [HexStrike AI](https://blog.checkpoint.com/executive-insights/hexstrike-ai-when-llms-meet-zero-day-exploitation/). MCP connects applications to tools. A tool call alone cannot tell you who made it or why.
-
-| Question | What UmbraCheck AI checks | Limit |
+| Workflow | What the engine does | What an analyst decides |
 |---|---|---|
-| Did an agent run a scanner? | `detect_agent_runtime_abuse` checks process relationships and unexpected model gateway traffic in sample events. | An authorized security test can look similar. |
-| Could an MCP tool have too much access? | `audit_mcp_estate` reviews two sample configurations for broad permissions, missing authentication and suspicious tool descriptions. | It never inspects your installed servers. |
-| Did access continue after revocation? | `verify_containment` matches the application, account and session before reporting the outcome. | One denial does not prove that every access path closed. |
+| SOC and SecOps | Read live Suricata EVE and Zeek JSON streams, prioritize findings and correlate events | Confirm coverage, escalate or dismiss |
+| Threat hunting | Identify unusual services and transfers using a learned baseline, then expose related evidence through MCP | Validate the baseline and investigate alternate explanations |
+| Incident response and forensics | Build timelines, record triage history and verify a hash chain over normalized records | Preserve source evidence, confirm impact and approve closure |
+| Detection engineering | Repeat rule tests, replay benign controls and show evidence behind a finding | Tune logic and validate against held-out traffic |
+| Security engineering | Check a local MCP configuration and report endpoint or agent signals provided by a trusted adapter | Review controls and enable any application restrictions |
 
-> **Scope** — The checks use rules and synthetic data. They cannot attribute an attack to a particular framework or establish that AI was involved. UmbraCheck AI does not monitor live traffic or block real attacks. All response actions stay inside the simulation.
+**Try the two operations checks** after installing the project. The examples use temporary data and an isolated loopback app. No API keys or administrator access are required.
+
+```sh
+uv run --frozen python examples/hunt.py
+uv run --frozen python examples/defense.py
+```
+
+The [operations runbook](docs/operations.md) covers live feeds, PowerShell, training, evidence review, MCP setup and rollback. No packet capture, firewall changes or live deployment occur when you install the package.
+
+## What about AI-assisted attacks?
+
+Misuse of AI security tools such as [HexStrike AI](https://blog.checkpoint.com/executive-insights/hexstrike-ai-when-llms-meet-zero-day-exploitation/) can leave evidence in multiple systems. UmbraCheck AI can correlate supplied agent process and model gateway observations. It cannot determine which framework was used or prove malicious intent. Authorized scans and backups can also trigger findings.
+
+The default training lab stays separate. It uses fictional events to show why a revocation receipt alone cannot prove access stopped. Its 21 tools and simulated approvals never operate on the live workspace.
 
 ## Quickstart
 
@@ -38,9 +51,11 @@ The example starts a local MCP process over stdio, reviews the agent and tool ev
 | `gap` | No subsequent record | `insufficient_evidence` |
 | `unrelated` | Denial on a different session | `insufficient_evidence` |
 
-**Run on GitHub** — When Actions is enabled, maintainers can open **Actions → Replay the MCP demo → Run workflow** on the default branch. Read the job summary. The [workflow](.github/workflows/demo.yml) takes no user input, requires no repository secrets and starts no persistent service. You can also run it on a fork with Actions enabled. [GitHub instructions](https://docs.github.com/en/actions/how-tos/manage-workflow-runs/manually-run-a-workflow).
+**Run on GitHub** — The workflow also checks the streaming monitor and the temporary login guard. When Actions is enabled, maintainers can open **Actions → Replay the MCP demo → Run workflow** on the default branch. Read the job summary. The [workflow](.github/workflows/demo.yml) takes no user input, requires no repository secrets and starts no persistent service. You can also run it on a fork with Actions enabled. [GitHub instructions](https://docs.github.com/en/actions/how-tos/manage-workflow-runs/manually-run-a-workflow).
 
 ## Connect an MCP client
+
+For an authorized telemetry workspace, use the [five read-only operations tools](docs/operations.md#read-only-analyst-mcp). The example below starts the separate synthetic lab.
 
 Use a trusted local checkout. Replace `/absolute/umbracheck-ai` with your actual project folder. On Windows you can use forward slashes, for example `C:/Projects/umbracheck-ai`. Give your client the full path to uv if it cannot find the executable.
 
@@ -71,7 +86,7 @@ Try this prompt in a connected client.
 
 [More client examples, Docker and authenticated HTTP](docs/clients.md)
 
-## Capabilities
+## Training lab capabilities
 
 [VERIFIED: local build, 18 December 2026] The stdio interface exposes 21 tools, six resources and four prompts. The optional loopback HTTP configuration omits three state-changing tools. [Tool schemas](docs/schemas.json) are exported from the official MCP Python SDK.
 
@@ -85,7 +100,7 @@ Try this prompt in a connected client.
 
 The [catalog](docs/catalog.md) separates 14 executable replay checks, two inventory checks and 11 proposed hypotheses. A cadence match can describe an uptime monitor. These exercises cannot identify a particular actor or establish field accuracy.
 
-## Safety and architecture
+## Training lab safety and architecture
 
 ```mermaid
 flowchart TD

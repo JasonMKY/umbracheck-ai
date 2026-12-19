@@ -3,14 +3,14 @@ requires = ["hatchling==1.33.0"]
 build-backend = "hatchling.build"
 [project]
 name = "umbracheck-ai"
-version = "0.1.0"
-description = "UmbraCheck AI, a defensive MCP lab for simulated AI-assisted attacks and MCP misuse"
+version = "0.2.0"
+description = "UmbraCheck AI, local defensive monitoring, threat hunting, incident review and MCP tools"
 readme = "README.md"
 license = "Apache-2.0"
 requires-python = ">=3.12,<3.15"
 dependencies = [
  "mcp==2.3.0","duckdb==2.0.1","pydantic==2.14.4","cryptography==51.0.1",
- "PyYAML==6.0.5","opentelemetry-sdk==1.46.2","PyJWT==2.15.1","uvicorn==0.58.0"
+ "PyYAML==6.0.5","opentelemetry-sdk==1.46.2","PyJWT==2.15.1","uvicorn==0.58.0","starlette==1.11.1"
 ]
 [project.scripts]
 umbracheck-ai = "umbracheck_ai.cli:main"
