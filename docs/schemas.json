@@ -119,7 +119,7 @@
       "openWorldHint": false
     },
     "_meta": {
-      "containcheck.dev/requestsPerMinute": 60
+      "io.github.jasonmky.umbracheck-ai/requestsPerMinute": 60
     }
   },
   {
@@ -204,7 +204,7 @@
       "openWorldHint": false
     },
     "_meta": {
-      "containcheck.dev/requestsPerMinute": 60
+      "io.github.jasonmky.umbracheck-ai/requestsPerMinute": 60
     }
   },
   {
@@ -274,7 +274,7 @@
       "openWorldHint": false
     },
     "_meta": {
-      "containcheck.dev/requestsPerMinute": 60
+      "io.github.jasonmky.umbracheck-ai/requestsPerMinute": 60
     }
   },
   {
@@ -344,7 +344,7 @@
       "openWorldHint": false
     },
     "_meta": {
-      "containcheck.dev/requestsPerMinute": 60
+      "io.github.jasonmky.umbracheck-ai/requestsPerMinute": 60
     }
   },
   {
@@ -414,7 +414,7 @@
       "openWorldHint": false
     },
     "_meta": {
-      "containcheck.dev/requestsPerMinute": 60
+      "io.github.jasonmky.umbracheck-ai/requestsPerMinute": 60
     }
   },
   {
@@ -484,7 +484,7 @@
       "openWorldHint": false
     },
     "_meta": {
-      "containcheck.dev/requestsPerMinute": 60
+      "io.github.jasonmky.umbracheck-ai/requestsPerMinute": 60
     }
   },
   {
@@ -554,7 +554,7 @@
       "openWorldHint": false
     },
     "_meta": {
-      "containcheck.dev/requestsPerMinute": 60
+      "io.github.jasonmky.umbracheck-ai/requestsPerMinute": 60
     }
   },
   {
@@ -624,7 +624,7 @@
       "openWorldHint": false
     },
     "_meta": {
-      "containcheck.dev/requestsPerMinute": 60
+      "io.github.jasonmky.umbracheck-ai/requestsPerMinute": 60
     }
   },
   {
@@ -694,7 +694,7 @@
       "openWorldHint": false
     },
     "_meta": {
-      "containcheck.dev/requestsPerMinute": 60
+      "io.github.jasonmky.umbracheck-ai/requestsPerMinute": 60
     }
   },
   {
@@ -764,7 +764,7 @@
       "openWorldHint": false
     },
     "_meta": {
-      "containcheck.dev/requestsPerMinute": 60
+      "io.github.jasonmky.umbracheck-ai/requestsPerMinute": 60
     }
   },
   {
@@ -818,7 +818,7 @@
       "openWorldHint": false
     },
     "_meta": {
-      "containcheck.dev/requestsPerMinute": 60
+      "io.github.jasonmky.umbracheck-ai/requestsPerMinute": 60
     }
   },
   {
@@ -879,7 +879,7 @@
       "openWorldHint": false
     },
     "_meta": {
-      "containcheck.dev/requestsPerMinute": 60
+      "io.github.jasonmky.umbracheck-ai/requestsPerMinute": 60
     }
   },
   {
@@ -933,7 +933,7 @@
       "openWorldHint": false
     },
     "_meta": {
-      "containcheck.dev/requestsPerMinute": 60
+      "io.github.jasonmky.umbracheck-ai/requestsPerMinute": 60
     }
   },
   {
@@ -987,7 +987,7 @@
       "openWorldHint": false
     },
     "_meta": {
-      "containcheck.dev/requestsPerMinute": 60
+      "io.github.jasonmky.umbracheck-ai/requestsPerMinute": 60
     }
   },
   {
@@ -1057,7 +1057,7 @@
       "openWorldHint": false
     },
     "_meta": {
-      "containcheck.dev/requestsPerMinute": 60
+      "io.github.jasonmky.umbracheck-ai/requestsPerMinute": 60
     }
   },
   {
@@ -1111,7 +1111,7 @@
       "openWorldHint": false
     },
     "_meta": {
-      "containcheck.dev/requestsPerMinute": 60
+      "io.github.jasonmky.umbracheck-ai/requestsPerMinute": 60
     }
   },
   {
@@ -1204,7 +1204,7 @@
       "openWorldHint": false
     },
     "_meta": {
-      "containcheck.dev/requestsPerMinute": 60
+      "io.github.jasonmky.umbracheck-ai/requestsPerMinute": 60
     }
   },
   {
@@ -1297,7 +1297,7 @@
       "openWorldHint": false
     },
     "_meta": {
-      "containcheck.dev/requestsPerMinute": 6
+      "io.github.jasonmky.umbracheck-ai/requestsPerMinute": 6
     }
   },
   {
@@ -1365,7 +1365,7 @@
       "openWorldHint": false
     },
     "_meta": {
-      "containcheck.dev/requestsPerMinute": 6
+      "io.github.jasonmky.umbracheck-ai/requestsPerMinute": 6
     }
   },
   {
@@ -1433,7 +1433,7 @@
       "openWorldHint": false
     },
     "_meta": {
-      "containcheck.dev/requestsPerMinute": 6
+      "io.github.jasonmky.umbracheck-ai/requestsPerMinute": 6
     }
   },
   {
@@ -1503,7 +1503,7 @@
       "openWorldHint": false
     },
     "_meta": {
-      "containcheck.dev/requestsPerMinute": 60
+      "io.github.jasonmky.umbracheck-ai/requestsPerMinute": 60
     }
   }
 ]
