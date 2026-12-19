@@ -12,7 +12,7 @@ jobs:
       - run: uv sync --frozen
       - run: uv run --frozen ruff check src tests evals examples
       - run: uv run --frozen mypy --strict src
-      - run: uv run --frozen pytest --cov=containcheck --cov-fail-under=85
+      - run: uv run --frozen pytest --cov=umbracheck_ai --cov-fail-under=85
       - run: uv run --frozen python evals/replay.py
       - run: uv export --no-dev --frozen --no-emit-project --no-hashes -o requirements.txt
       - run: uvx pip-audit==2.10.1 -r requirements.txt --no-deps --disable-pip
