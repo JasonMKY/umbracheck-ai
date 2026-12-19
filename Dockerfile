@@ -1,5 +1,5 @@
 FROM ghcr.io/astral-sh/uv:0.13.15 AS uvbin
-FROM python:3.12.16-slim
+FROM python:3.15.3-slim
 COPY --from=uvbin /uv /usr/local/bin/uv
 WORKDIR /app
 COPY pyproject.toml uv.lock README.md LICENSE NOTICE ./
