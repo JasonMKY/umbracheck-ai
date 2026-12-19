@@ -1,10 +1,12 @@
 """Conversational terminal with an explicit boundary between local evidence and model chat."""
 
 import argparse
+import getpass
 import os
 import shutil
 import sqlite3
 import sys
+import warnings
 from collections import Counter, deque
 from contextlib import ExitStack, closing
 from pathlib import Path
@@ -12,8 +14,17 @@ from tempfile import TemporaryDirectory
 from typing import Literal
 
 from .advisor import Advisor, evidence, route
-from .chat_model import MAX_QUESTION, Assistant, ModelError, clean, installed
+from .chat_model import MAX_QUESTION, Assistant, clean, installed, valid_name
 from .ledger import Ledger
+from .providers import (
+    CUSTOM_BASE,
+    PROVIDERS,
+    ModelError,
+    catalog,
+    credentials,
+    endpoint,
+    provider_id,
+)
 from .telemetry import lines
 from .welcome import BANNER, demo, menu, sample
 
@@ -31,7 +42,8 @@ HELP = """Talk to UmbraCheck AI
   /harden   /report   /verify   /rules    /hunt RULE  /cve ID
   /monitor  Monitoring instructions      /menu  File and MCP checks
 
-  /connect  Select an installed Ollama model on this computer
+  /providers  List hosted and local providers without connecting
+  /connect [PROVIDER] [MODEL]  Choose a provider and start with empty history
   /ask TEXT Send an ordinary message to the connected model
   /preview  See the case summary eligible for a one-time model request
   /explain [TEXT]  Send that summary and this question to the model
@@ -47,7 +59,7 @@ Use /status to check intake. Chat cannot start a collector or block traffic."""
 BOUNDARY = "I cannot execute commands, block traffic or change a system. Use /next for review steps or /monitor for setup."
 OFFLINE = (
     "I'm in built-in mode. I can investigate findings here. For general conversation, "
-    "type /connect to select an installed Ollama model or start chat with --openai MODEL. "
+    "type /connect to choose a provider or /providers to see the options. "
     "Use /help for examples."
 )
 
@@ -80,7 +92,10 @@ class Conversation:
     def mode(self) -> str:
         if not self.model:
             return "Built-in security chat · No model connected"
-        return f"{self.model.provider} / {self.model.model} · General messages go to this provider"
+        return (
+            f"{PROVIDERS[self.model.provider].label} / {self.model.model} · {self.model.base}\n"
+            "General messages go to this destination. Use /offline to disconnect."
+        )
 
     def switch(self, model: Assistant | None) -> str:
         if self.model:
@@ -116,6 +131,8 @@ class Conversation:
             return self.general(text)
         view, arg = command
         self.last_general = False
+        if view == "providers":
+            return self.mode() + "\n" + catalog()
         if view == "help":
             return HELP
         if view == "hello":
@@ -180,23 +197,87 @@ def safe_reply(chat: Conversation, text: str) -> str:
         return "Unable to verify or read this evidence. Check the workspace and ledger integrity."
 
 
-def connect(chat: Conversation) -> str:
+def choose(value: str, choices: list[str]) -> str:
+    if value.isascii() and value.isdecimal():
+        if len(value) > 4 or not 1 <= int(value) <= len(choices):
+            raise ModelError("Use a number from the list.")
+        return choices[int(value) - 1]
+    return value
+
+
+def private_key(variable: str, *, optional: bool = False) -> str:
+    # Never accept a key in the echoed chat input or on a command line.
     try:
-        choices = installed()[:20]
-        print("Select a trusted Ollama model. General messages will go to its server.")
-        for n, name in enumerate(choices, 1):
-            print(f"  {n}  {name}")
-        value = input("Number, or Enter to cancel  ").strip()
-        if (
-            not value.isascii()
-            or not value.isdecimal()
-            or len(value) > 2
-            or not 1 <= int(value) <= len(choices)
-        ):
-            return "No changes made."
-        return chat.switch(Assistant("ollama", choices[int(value) - 1]))
+        with warnings.catch_warnings():
+            warnings.simplefilter("error", getpass.GetPassWarning)
+            empty = "Enter for no key" if optional else "Enter cancels"
+            return getpass.getpass(f"{variable} for this session only (hidden, {empty})  ")
+    except (getpass.GetPassWarning, OSError, EOFError):
+        raise ModelError(f"Hidden input unavailable. Set {variable} in your environment.") from None
+
+
+def configure(
+    provider: str, model: str | None, base_url: str | None = None, *, interactive: bool
+) -> Assistant:
+    name = provider_id(provider)
+    spec = PROVIDERS[name]
+    if interactive and name == "custom" and base_url is None and not os.getenv(CUSTOM_BASE):
+        base_url = input("Trusted API root including /v1 (no credentials)  ").strip()
+    base = endpoint(name, base_url)
+    key = credentials(name, base)
+    if interactive:
+        print(f"{spec.label}  ·  {base}")
+        if spec.kind != "local":
+            print("General messages go to this server. Usage charges may apply.")
+    if model is None:
+        if not interactive:
+            raise ModelError("Use --provider NAME --model MODEL_ID for a noninteractive run.")
+        choices: list[str] = []
+        if spec.kind == "local":
+            try:
+                choices = installed(name, key=key, base_url=base_url)[:50]
+            except ModelError as exc:
+                if name == "ollama":
+                    raise
+                print(f"{exc} You can enter an exact model ID instead.")
+            for n, item in enumerate(choices, 1):
+                print(f"  {n:>2}  {item}")
+        prompt = "Number or model ID" if choices else "Model ID from your provider"
+        model = input(prompt + " (Enter cancels)  ").strip()
+        if choices:
+            model = choose(model, choices)
+    if not model:
+        raise ModelError("No model selected.")
+    if not valid_name(model):
+        raise ModelError("Enter a model ID without spaces or credentials.")
+    if interactive and not key and spec.kind != "local":
+        key = private_key(spec.key_env, optional=name == "custom")
+    return Assistant(name, model, key=key, base_url=base if name == "custom" else base_url)
+
+
+def connect(chat: Conversation, selection: str = "") -> str:
+    # A cancelled or failed switch must never send the next message to the old provider.
+    chat.switch(None)
+    try:
+        if not selection:
+            print(catalog())
+            selection = input("Provider name or number (Enter stays offline)  ").strip()
+            if not selection:
+                return chat.mode()
+        try:
+            name = provider_id(selection)
+            model = None
+        except ModelError:
+            parts = selection.split()
+            if len(parts) not in (1, 2):
+                raise ModelError(
+                    "Use /connect NAME [MODEL] with the short name in /providers."
+                ) from None
+            name = provider_id(choose(parts[0], list(PROVIDERS)))
+            model = parts[1] if len(parts) > 1 else None
+        return chat.switch(configure(name, model, interactive=True))
     except ModelError as exc:
-        return str(exc)
+        return f"{exc}\n{chat.mode()}"
 
 
 def interact(chat: Conversation) -> None:
@@ -208,7 +289,7 @@ def interact(chat: Conversation) -> None:
     print(f"\nUmbraCheck AI  /  {chat.scope}\n{chat.mode()}")
     print("I can review alerts, explain a timeline or draft a report.")
     if not chat.model:
-        print("For everyday AI chat, type /connect to choose an installed Ollama model.")
+        print("Type /connect to choose an AI provider, or /providers to see all options.")
     else:
         print(
             "Ask an everyday question or type /ask followed by a message. Keep secrets out of chat."
@@ -226,9 +307,9 @@ def interact(chat: Conversation) -> None:
             menu()
             print(f"Back in chat · {chat.scope} · {chat.mode()}")
             continue
-        if text.lower() == "/connect":
-            chat.end_discussion()
-            answer = connect(chat)
+        parts = text.split(maxsplit=1)
+        if parts and parts[0].lower() == "/connect":
+            answer = connect(chat, parts[1] if len(parts) > 1 else "")
         else:
             answer = safe_reply(chat, text)
         print(f"\nUmbra  {answer}\n")
@@ -282,6 +363,12 @@ def main(*, launcher: bool = False) -> None:
         action="store_true",
         help="Expose read-only analyst tools to an approved chat client over stdio",
     )
+    ai.add_argument("--providers", action="store_true", help="List providers offline and exit")
+    ai.add_argument("--provider", metavar="NAME", help="Choose a provider from --providers")
+    parser.add_argument("--model", metavar="ID", help="Exact model ID for --provider")
+    parser.add_argument(
+        "--base-url", metavar="ROOT", help="API root for Custom or a local compatible server"
+    )
     ai.add_argument("--ollama", metavar="MODEL", help="Use an installed model at 127.0.0.1:11434")
     ai.add_argument(
         "--openai", metavar="MODEL", help="Send general messages to OpenAI with OPENAI_API_KEY"
@@ -301,6 +388,11 @@ def main(*, launcher: bool = False) -> None:
         )
     args = parser.parse_args(sys.argv[2:])
     interactive = sys.stdin.isatty() and sys.stdout.isatty()
+    if (args.model is not None or args.base_url is not None) and args.provider is None:
+        parser.error("--model and --base-url require --provider")
+    if args.providers:
+        print(catalog())
+        return
     if args.mcp:
         if args.file or args.ask is not None or (launcher and (args.demo or args.menu)):
             parser.error("--mcp accepts only a demo or an existing --workspace or --state")
@@ -340,11 +432,21 @@ def main(*, launcher: bool = False) -> None:
             if notice:
                 print(notice)
             model = None
-            if args.openai:
-                model = Assistant("openai", args.openai, key=os.environ.get("OPENAI_API_KEY", ""))
-            elif not args.offline and (name := args.ollama or os.environ.get("UMBRA_OLLAMA_MODEL")):
+            provider, model_id = args.provider, args.model
+            if args.openai is not None:
+                provider, model_id = "openai", args.openai
+            elif args.ollama is not None:
+                provider, model_id = "ollama", args.ollama
+            elif not args.offline and provider is None and os.getenv("UMBRA_OLLAMA_MODEL"):
+                provider, model_id = "ollama", os.environ["UMBRA_OLLAMA_MODEL"]
+            if provider is not None:
                 try:
-                    model = Assistant("ollama", name)
+                    model = configure(
+                        provider,
+                        model_id,
+                        args.base_url,
+                        interactive=interactive and args.ask is None,
+                    )
                 except ModelError as exc:
                     if args.ask is not None:
                         raise
