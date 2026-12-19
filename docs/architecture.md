@@ -1,4 +1,6 @@
-# UmbraCheck AI architecture
+# UmbraCheck AI training lab architecture
+
+This document covers the isolated lab. The [operations guide](operations.md) covers the separate monitoring pipeline and optional HTTP guard.
 
 [ASSUMPTION] One local analyst, one fictional client, one identity incident at a time. Start with a decision the reviewer can check. Did the application still accept access after the identity service accepted a revocation? An automated actor, a manual test and ordinary software may produce the same signals.
 
@@ -6,7 +8,7 @@
 
 ## Build and expansion boundary
 
-Solid arrows show the local workflow. Dotted arrows are proposals. No live sources, remote agents or enforcement adapters ship.
+Solid arrows show the local workflow. Dotted arrows are proposals. The lab has no live sources, remote agents or enforcement adapters.
 
 ```mermaid
 flowchart TD

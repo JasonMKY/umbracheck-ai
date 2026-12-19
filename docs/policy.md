@@ -1,6 +1,6 @@
 # Policy and local approval runbook
 
-[VERIFIED: local implementation, 18 December 2026] There is no live execution code. By default all three state-changing MCP tools lack scope. No approval tool can sign. All examples are synthetic. Key custody must belong to the human outside the assistant and the service. No human private key belongs in a model configuration. For lab demonstration only.
+[VERIFIED: local implementation, 18 December 2026] These rules cover only the synthetic lab. The [application guard](operations.md#opt-in-login-protection) has a separate operator policy and cannot be enabled from this lab. By default all three state-changing MCP tools lack scope. No approval tool can sign. All examples are synthetic. Key custody must belong to the human outside the assistant and the service. No human private key belongs in a model configuration. For lab demonstration only.
 
 | Tier | Intended class | Lab rule |
 |---|---|---|

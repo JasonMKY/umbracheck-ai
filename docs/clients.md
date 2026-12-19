@@ -1,5 +1,7 @@
 # Client and transport notes
 
+For the live pilot see [operations MCP setup](operations.md#read-only-analyst-mcp). The following instructions apply to the separate lab.
+
 Start with the [local client examples](../README.md#connect-an-mcp-client). Use `uv run --frozen umbracheck-ai serve` for stdio. Logs go to stderr. The service waits for a client. For a one-shot summary use `uv run --frozen umbracheck-ai demo`. Use `uv run --frozen umbracheck-ai evaluate` for the full case set. For a trusted checkout you can also run `uvx --from . umbracheck-ai demo`. Do not install an unverified package by name.
 
 ## Desktop clients and Inspector
