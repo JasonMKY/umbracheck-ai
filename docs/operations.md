@@ -4,7 +4,7 @@ Use this pilot with a trusted local operator and one authorized environment per 
 
 ## Start here
 
-Run `uv run --frozen umbracheck-ai start` in the checkout. Press Enter for a seven-event walkthrough. Options 2 and 3 open a temporary file review or a static MCP configuration check. The review displays up to five recent findings and explains the latest one. These options leave no persistent workspace to query. For saved results, use the commands below.
+Run `uv run --frozen umbracheck-ai start` in the checkout. Press Enter to discuss a fictional incident or see the [chat guide](chat.md). Type `/menu` for the previous launcher. Options 2 and 3 open a temporary file review or a static MCP configuration check. The review displays up to five recent findings and explains the latest one. These options leave no persistent workspace to query. For saved results, use the commands below.
 
 [Endpoint watch](#endpoint-watch) · [Connect a feed](#start-passive-monitoring) · [Reports](#investigations-and-reports) · [Analyst MCP](#read-only-analyst-mcp) · [TCP guard](#tcp-service-quarantine)
 
@@ -189,7 +189,7 @@ Initialize the workspace with the monitor first. Use an approved client, since a
 }
 ```
 
-Ask the analyst client to use `soc_overview` to check freshness, `detection_rules` to inspect priorities, `hunt_events` to find related observations, `review_incident` to explain a finding and `hardening_review` for control gaps. Include a plausible benign cause and missing evidence. The client cannot write reviews, train the model, read raw logs or change a block through these tools.
+Select the `security_assistant` prompt for general conversation with local security tools. Use `ask_analyst` for supported questions and pass the returned focus number for follow-ups. Ask the analyst client to use `soc_overview` to check freshness, `detection_rules` to inspect priorities, `hunt_events` to find related observations, `review_incident` to explain a finding and `hardening_review` for control gaps. Include a plausible benign cause and missing evidence. The client cannot write reviews, train the model, read raw logs or change a block through these tools.
 
 Use `investigate_stages` to get the ordered evidence and ranked checks, or `incident_report` for the Markdown brief. For AI-assisted writing, select the [MCP prompt](https://modelcontextprotocol.io/specification/2026-07-28/server/prompts) `draft_incident_report` and supply the finding number as text. The server assembles a prompt from the brief without raw messages, file paths or IP aliases. Your chosen client and model perform the drafting. Only proceed with an approved data destination. Timestamps, ports, rule IDs and references can still be sensitive. Verify every citation and keep the generated draft separate from source evidence.
 
