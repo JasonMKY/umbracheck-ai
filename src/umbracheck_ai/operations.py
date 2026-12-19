@@ -30,7 +30,7 @@ def ops_server(root: Path, *, fictional: bool = False) -> MCPServer[None]:
     server: MCPServer[None] = MCPServer(
         "UmbraCheck AI Operations",
         instructions=f"{scope}. {CAUTION}",
-        version="0.4.0",
+        version="0.5.0",
         log_level="ERROR",
     )
 

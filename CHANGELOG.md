@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.5.0 · Multi-provider chat · 19 December 2026
+
+- Choose among seven hosted APIs, five local servers and a custom Chat Completions endpoint. See the [provider guide](docs/chat.md#choose-a-provider).
+- Use `/providers`, `/connect` or `--provider NAME --model ID`. The OpenAI and Ollama shortcuts remain available.
+- Keep credentials separate. Starting a switch clears the previous model history, case discussion and preview. Private case sharing still needs a preview.
+- Test each provider with simulated responses, check local discovery over loopback and exercise two interfaces on one real Ollama model in the manual workflow.
+
 ## 0.4.0 · Conversational assistant · 19 December 2026
 
 - Open chat from `start` and the Windows launcher. Use `/menu` or `start --menu` for the previous interface. `start --demo` and the default stdio server still work.

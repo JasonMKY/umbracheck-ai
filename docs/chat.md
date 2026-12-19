@@ -20,7 +20,64 @@ From the checkout, run `uv run --frozen umbracheck-ai start`. On Windows, double
 
 The last selected finding stays in focus until you change it. A search selects its most recent result. The summary uses nearby records for the same peer and asset. Shared addresses and legitimate changes can also explain a match. Ask for a timeline and confirm the source evidence before escalating.
 
-## Choose how to chat
+## Choose a provider
+
+1. Start UmbraCheck AI. Type `/providers` to see the current selection and all 13 options without contacting a server.
+2. Type `/connect` and enter the number or short name. You can also jump straight to `/connect anthropic`, `/connect lmstudio` or `/connect custom`.
+3. For a hosted provider, enter the exact text model ID from your account. Use the hidden key prompt if the key is absent from your environment. For a local provider, start that server first, then choose a model by number or enter its ID.
+4. Check the displayed server and ask “Help me plan a workshop.” Ask “Make it 30 minutes” to try a follow-up. Type `/offline` to disconnect.
+
+Only one provider receives a general message. Starting a switch clears both chat histories and any case preview, even if you cancel. You can keep investigating the same finding locally. A new model needs a fresh private case preview. A failed request never retries through a different provider.
+
+### Hosted APIs
+
+| Provider and API | Short name | Environment variable |
+|---|---|---|
+| [OpenAI Responses](https://developers.openai.com/api/docs/guides/text) | `openai` | `OPENAI_API_KEY` |
+| [Anthropic Messages](https://platform.claude.com/docs/en/api/messages/create) | `anthropic` | `ANTHROPIC_API_KEY` |
+| [Google Gemini](https://ai.google.dev/gemini-api/docs/openai) | `gemini` | `GEMINI_API_KEY` |
+| [DeepSeek](https://api-docs.deepseek.com/) | `deepseek` | `DEEPSEEK_API_KEY` |
+| [OpenRouter](https://openrouter.ai/docs/quickstart) | `openrouter` | `OPENROUTER_API_KEY` |
+| [ModelScope API Inference](https://www.modelscope.cn/docs/model-service/API-Inference/intro) | `modelscope` | `MODELSCOPE_API_TOKEN` |
+| [xAI](https://docs.x.ai/developers/rest-api-reference/inference/chat-completions) | `xai` | `XAI_API_KEY` |
+
+Use a model available to your account that supports non-streaming text chat. Copy its ID exactly, including case, organization prefix or variant if required. Gemini, DeepSeek, OpenRouter, ModelScope and xAI use their Chat Completions interfaces. Features such as image input, tool calls and provider-specific reasoning options are outside this text client.
+
+An interactive hosted connection can take a session key at a hidden prompt. Enter keys only at that prompt or through a private environment variable. Never paste them into normal chat, model names, URLs or command arguments. If the terminal cannot hide input, use a private environment variable. Keys alone do not select a provider. Usage charges and provider data policies may apply, including upstream services used by a router. Selection sets up the client. The first general reply confirms access.
+
+### Local servers
+
+| Server | Short name | Default API root | Key if configured on server |
+|---|---|---|---|
+| [Ollama](https://docs.ollama.com/api/chat) | `ollama` | `http://127.0.0.1:11434/api` | None |
+| [LM Studio](https://lmstudio.ai/docs/developer/openai-compat) | `lmstudio` | `http://127.0.0.1:1234/v1` | `LM_STUDIO_API_KEY` |
+| [llama.cpp](https://github.com/ggml-org/llama.cpp/blob/master/tools/server/README.md) | `llamacpp` | `http://127.0.0.1:8080/v1` | `LLAMA_CPP_API_KEY` |
+| [vLLM](https://docs.vllm.ai/en/latest/serving/online_serving/openai_compatible_server/) | `vllm` | `http://127.0.0.1:8000/v1` | `VLLM_API_KEY` |
+| [Jan.ai](https://docs.jan.ai/desktop/api-preference) | `jan` | `http://127.0.0.1:1337/v1` | `JAN_API_KEY` |
+
+Use a trusted server and load a text chat model. The picker reads up to 50 names from the server. For compatible servers without discovery, type the exact model ID. Configure a short served alias if a server returns a filesystem path. An endpoint on this computer can still forward requests to a cloud service. Check its settings before discussing private data.
+
+### Custom endpoint
+
+Choose `/connect custom`. Enter the API root, model ID and an optional key. The client appends `/chat/completions` and expects OpenAI-compatible non-streaming text in `choices[0].message.content`. For example, a local Ollama installation also exposes [a compatible interface](https://docs.ollama.com/api/openai-compatibility) at `http://127.0.0.1:11434/v1`.
+
+For repeat use, set `UMBRA_CUSTOM_BASE_URL` to the trusted API root and, if required, `UMBRA_CUSTOM_API_KEY` to its own Bearer token. A configured custom key requires a matching base URL. Changing the target prevents silent reuse of that key. Never put credentials in the URL. Remote servers require HTTPS. Plain HTTP is limited to `127.0.0.1`, `localhost` and `[::1]`. Redirects are rejected. Use the final API root without query parameters or fragments.
+
+### Command line
+
+Both `start` and `chat` accept the same provider flags. Replace `MODEL_ID` with a real ID. With `--ask`, supply the model and any required environment variables up front. Omit `--model` in an interactive terminal to get the picker.
+
+```sh
+uv run --frozen umbracheck-ai chat --providers
+uv run --frozen umbracheck-ai chat --provider anthropic --model MODEL_ID
+uv run --frozen umbracheck-ai chat --provider gemini --model MODEL_ID --ask "Plan a workshop"
+uv run --frozen umbracheck-ai chat --provider lmstudio
+uv run --frozen umbracheck-ai chat --provider custom --base-url http://127.0.0.1:11434/v1 --model qwen2.5:0.5b
+```
+
+The four local Chat Completions presets accept a loopback `--base-url` for a different port. Use Custom for an authenticated non-default URL. Hosted destinations and the native Ollama destination are fixed. The earlier `--openai MODEL_ID` and `--ollama MODEL_ID` commands still work.
+
+If a request fails, check the provider and URL with `/providers`. For HTTP 401, check that provider’s key. For HTTP 404, verify the API root and model ID. For HTTP 429, check the service limits. For a local connection failure, verify that the server is running and the model is loaded.
 
 ### Ollama on this computer
 
@@ -31,7 +88,7 @@ ollama pull qwen2.5:0.5b
 uv run --frozen umbracheck-ai chat --ollama qwen2.5:0.5b
 ```
 
-You can also type `/connect` in the chat and choose an installed model by number. To remember a preference for later launches, set `UMBRA_OLLAMA_MODEL` to its name in your environment. Use `--offline` to start disconnected.
+You can also type `/connect ollama` in the chat and choose an installed model by number. To remember a preference for later launches, set `UMBRA_OLLAMA_MODEL` to its name in your environment. Use `--offline` to start disconnected.
 
 UmbraCheck connects to the [Ollama chat API](https://docs.ollama.com/api/chat) at 127.0.0.1 on port 11434. It ignores cloud-tagged entries and entries with remote metadata when listing models. Only use a trusted local server. For local-only operation, [disable Ollama cloud features](https://docs.ollama.com/faq#how-do-i-disable-ollamas-cloud-features) on the server with `OLLAMA_NO_CLOUD=1` and restart it. Loopback alone cannot establish where an installed server processes data.
 
@@ -76,7 +133,7 @@ Private sources require a matching preview before starting either mode. The defa
 
 ## Connect an existing MCP chat client
 
-A client with its own language model can run the read-only assistant without a separate Ollama or OpenAI connection in UmbraCheck. Replace the project path in this example. For Windows, use a path such as `C:/Projects/umbracheck-ai`.
+A client with its own language model can run the read-only assistant without a separate provider connection in UmbraCheck. Replace the project path in this example. For Windows, use a path such as `C:/Projects/umbracheck-ai`.
 
 ```json
 {
@@ -100,10 +157,11 @@ Choose the `security_assistant` prompt or ask the client to call `ask_analyst` w
 | `/timeline`, `/why`, `/next`, `/harden`, `/report` | Follow a case through investigation and review |
 | `/rules`, `/rules auth_burst`, `/hunt auth_burst` | List detections, explain a rule or find matching records |
 | `/verify`, `/cve CVE-2021-44228` | Verify local ledger consistency or consult the offline snapshot |
-| `/connect`, `/ask TEXT`, `/offline` | Select Ollama, send a general message or disconnect |
+| `/providers`, `/connect NAME MODEL` | List providers or start a fresh conversation with the selected model |
+| `/ask TEXT`, `/offline` | Send a general message or disconnect |
 | `/preview`, `/explain`, `/discuss`, `/end` | Control the evidence sent to a model |
 | `/clear`, `/exit` | Reset in-memory selection and conversation or close the session |
 
 For a script, run `uv run --frozen umbracheck-ai chat --offline --ask "What happened?"`. Shell history and process listings may retain arguments. Clear only resets the current in-memory conversation. It cannot erase terminal scrollback, provider records or a ledger. If your model is unavailable, type `/offline` to keep using local checks. Use `start --menu` to open the earlier launcher or `start --demo` to replay the original exercise.
 
-The manual [local AI integration workflow](../.github/workflows/chat.yml) downloads a pinned Ollama container and a small test model on a disposable GitHub runner. It uses two fictional prompts followed by a local investigation. No provider keys are needed. The test checks transport and conversation handling. It does not evaluate the model's factual accuracy.
+The manual [local AI integration workflow](../.github/workflows/chat.yml) downloads a pinned Ollama container and a small test model on a disposable GitHub runner. It tests two fictional prompts and a local investigation, then switches to Custom and checks a third reply through the same server’s compatible endpoint. No provider keys are needed. The test checks transport and conversation handling. It does not evaluate the model's factual accuracy.

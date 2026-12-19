@@ -2,7 +2,7 @@
 
 ## Conversational assistant
 
-Version 0.4 opens a general-purpose assistant with optional model providers, local investigations and an MCP chat profile. Next, evaluate answer quality, reference accuracy and ambiguity handling with reviewed, fictional conversations. See the [chat guide](docs/chat.md).
+Version 0.5 adds [13 provider options](docs/chat.md#choose-a-provider) to the assistant, including local servers and custom endpoints. Next, evaluate answer quality, reference accuracy and ambiguity handling with reviewed, fictional conversations. See the [chat guide](docs/chat.md).
 
 ## Operations pilot
 
