@@ -14,16 +14,16 @@
   <a href="https://github.com/JasonMKY/umbracheck-ai/stargazers"><img alt="GitHub stars" src="https://img.shields.io/github/stars/JasonMKY/umbracheck-ai?style=flat&amp;logo=github"></a>
 </p>
 <p align="center">
-  <a href="#quickstart">Get started</a> · <a href="docs/chat.md">Chat guide</a> · <a href="docs/operations.md">Live monitoring</a> · <a href="docs/operations.md#read-only-analyst-mcp">Analyst MCP</a> · <a href="https://github.com/JasonMKY/umbracheck-ai/actions/workflows/demo.yml">GitHub demo</a>
+  <a href="#quickstart">Get started</a> · <a href="docs/chat.md#choose-a-provider">AI providers</a> · <a href="docs/chat.md">Chat guide</a> · <a href="docs/operations.md">Live monitoring</a> · <a href="docs/operations.md#read-only-analyst-mcp">Analyst MCP</a> · <a href="https://github.com/JasonMKY/umbracheck-ai/actions/workflows/demo.yml">GitHub demo</a>
 </p>
 
 Ask UmbraCheck AI to draft a message, explain a technical topic or help plan your day. Then ask “Which alerts need attention?” and follow the evidence from a sign-in to a privilege change, all in the same conversation.
 
-**General AI chat** works with Ollama, the OpenAI API or an existing MCP chat client. **Built-in security chat** works immediately with supported questions and a fictional case. It needs no API key. You choose when to connect a model or open real evidence.
+**General AI chat** supports 13 provider options and works with existing MCP chat clients. **Built-in security chat** works immediately with supported questions and a fictional case. It needs no API key. You choose when to connect a model or open real evidence.
 
 ## Quickstart
 
-**On Windows**, [install uv](https://docs.astral.sh/uv/getting-started/installation/#winget), [download the ZIP](https://github.com/JasonMKY/umbracheck-ai/archive/refs/heads/main.zip), extract it, then double-click **Start-UmbraCheck.cmd**. Type **/connect** to choose an installed Ollama model, or press **Enter** to investigate a sample case.
+**On Windows**, [install uv](https://docs.astral.sh/uv/getting-started/installation/#winget), [download the ZIP](https://github.com/JasonMKY/umbracheck-ai/archive/refs/heads/main.zip), extract it, then double-click **Start-UmbraCheck.cmd**. Type **/connect** to choose a provider, or press **Enter** to investigate a sample case.
 
 **In a terminal** with [uv](https://docs.astral.sh/uv/getting-started/installation/) and Git, try the current main branch in one command.
 
@@ -53,16 +53,26 @@ The first launch downloads dependencies. Type `/help` to explore, `/menu` for fi
 
 ### Turn on general AI chat
 
-If you have [Ollama](https://ollama.com/download), use `/connect` or run this example from the checkout with a small test model.
+Type **`/connect`**, select a provider by number and follow the prompts. Use **`/providers`** to see the choices without connecting.
+
+| Where to chat | Available options |
+|---|---|
+| Hosted API | OpenAI, Anthropic, Google Gemini, DeepSeek, OpenRouter, ModelScope, xAI |
+| Local server | Ollama, LM Studio, llama.cpp, vLLM, Jan.ai |
+| Custom | Your own OpenAI-compatible Chat Completions endpoint |
+
+For example, use `/connect gemini` to enter a model ID and a key at a hidden prompt. Use `/connect lmstudio` to pick a model from a running local server. Switching providers clears conversation history and case previews. Use `/offline` to disconnect.
+
+For a local test with [Ollama](https://ollama.com/download), run the following from the checkout.
 
 ```sh
 ollama pull qwen2.5:0.5b
-uv run --frozen umbracheck-ai chat --ollama qwen2.5:0.5b
+uv run --frozen umbracheck-ai chat --provider ollama --model qwen2.5:0.5b
 ```
 
-Prefer another setup? [Use OpenAI](docs/chat.md#openai-api), [connect your MCP client](docs/chat.md#connect-an-existing-mcp-chat-client) or [open a private workspace](docs/chat.md#work-with-your-own-evidence). General messages go to the provider you choose. For private cases in the terminal, use `/preview` before `/explain` or `/discuss`. Keep secrets out of prompts.
+[Find API key settings and server addresses](docs/chat.md#choose-a-provider), [connect your MCP client](docs/chat.md#connect-an-existing-mcp-chat-client) or [open a private workspace](docs/chat.md#work-with-your-own-evidence). General messages go to the provider you choose. For private cases in the terminal, use `/preview` before `/explain` or `/discuss`. Keep secrets out of prompts.
 
-> **Pilot v0.4.0** · Chat cannot execute commands, change the ledger, start monitoring or block traffic. The login and TCP guards remain separate, opt-in service integrations. Verify evidence and model suggestions before acting.
+> **Pilot v0.5.0** · Chat cannot execute commands, change the ledger, start monitoring or block traffic. The login and TCP guards remain separate, opt-in service integrations. Verify evidence and model suggestions before acting.
 
 ## Choose a workflow
 
