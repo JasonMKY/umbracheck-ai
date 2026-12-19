@@ -1,5 +1,7 @@
 # Trust boundaries and abuse tests
 
+The following table covers the training lab. For the [operations pilot](operations.md), trust the local host, database owner and selected sensor paths. Treat telemetry as untrusted input. Forged labels, incomplete feeds, clock skew and baseline poisoning can distort alerts. The read-only analyst server cannot call the separate HTTP guard. Its enforcement assumes a trustworthy direct peer address and one worker. Shared addresses, missing observations and exhausted capacity can cause false positives or bypass.
+
 [ASSUMPTION] The attacker controls event text, timestamps and labels. The model can be wrong. Trust the host, reviewed package, fixed tool catalog, operator clock, separately controlled signing key, locally pinned issuer key and public-key fingerprint. Do not give a model local shell or human key access. The lab is single-user. External deployment is outside this boundary.
 
 | Threat | Control and test in tests/test_lab.py | Residual or production gate |

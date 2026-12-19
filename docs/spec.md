@@ -1,4 +1,4 @@
-# UmbraCheck AI 0.1 · MCP contract
+# UmbraCheck AI · training lab MCP contract
 
 [ASSUMPTION] Design for one local analyst and one fictional customer per process. No real connectors or permanent remote mutations. Treat all event fields as hostile data. The audit operator and the owner of the approval key are trusted independently of the MCP client.
 

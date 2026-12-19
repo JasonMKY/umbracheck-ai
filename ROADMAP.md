@@ -1,14 +1,14 @@
 # Project roadmap
 
-[VERIFIED: local candidate, 18 December 2026] The repository includes a stdio MCP server, a loopback HTTP resource server, eight labeled fixtures, a local approval simulator and a four-case MCP client demo.
+## Operations pilot
 
-## Next contributions
+Version 0.2 adds passive monitoring, a learned network baseline, five read-only operations tools and a route-specific login guard. The original synthetic lab stays separate. See the [runbook](docs/operations.md).
 
-[ASSUMPTION] Prioritize work that makes reviewer decisions reproducible.
+## Validation priorities
 
-1. Add blinded fictional fixtures for ambiguous event ordering, competing session identifiers and independently authorized automation. Publish error counts per scenario.
-2. Document normalization for additional synthetic exports. Keep mappings local and review what happens when a field is missing.
-3. Compare decision quality and active review time against an independent baseline. Report the number of abstentions, unsupported closures and unrelated records.
-4. Test installation on additional platforms and clients. Record versions, configuration and observed failures in the same pull request.
+1. Measure missed detections and false alarms against independently labeled, authorized data. Include shared addresses, legitimate automation, backups and maintenance.
+2. Benchmark event loss, processing latency, disk exhaustion and recovery during rotation and restart. Add cursor checkpoints and managed retention.
+3. Review the guard behind different hosting arrangements before supporting proxies or shared state. Keep the ability to disable enforcement independently.
+4. Verify the evidence export against separately stored checkpoints and test restoration. Add reviewed mappings for endpoint and identity systems.
 
-Start with the [contributor tasks](docs/starter-tasks.md). No production credentials, active probing, offensive functionality or live response execution are in scope.
+Use [starter tasks](docs/starter-tasks.md) for contributions. Include synthetic reproductions only. Never upload production telemetry or secret material.

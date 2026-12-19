@@ -1,6 +1,6 @@
 # Security policy
 
-UmbraCheck AI is a synthetic, single-user investigation lab. Do not use it to handle secrets, production logs or real response actions. Focus security review on the current default branch.
+UmbraCheck AI has a synthetic lab, an opt-in single-operator monitor and a separate ASGI guard. Use authorized feeds only. Keep credentials and source logs out of model context. Protect the local database and key, and review the [operations limits](docs/operations.md) before testing. Focus security review on the current default branch.
 
 ## Reporting a safety issue
 

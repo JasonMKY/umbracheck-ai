@@ -5,7 +5,7 @@ permissions:
   contents: read
 jobs:
   replay:
-    name: Check four fictional sessions
+    name: Check MCP, streaming detection and temporary login protection
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
@@ -21,3 +21,7 @@ jobs:
         run: uv run --frozen --no-dev python examples/review.py >> "$GITHUB_STEP_SUMMARY"
       - name: Check all eight replay fixtures
         run: uv run --frozen --no-dev python evals/replay.py
+      - name: Validate streaming detection and analyst MCP
+        run: uv run --frozen python examples/hunt.py >> "$GITHUB_STEP_SUMMARY"
+      - name: Verify temporary login protection on loopback
+        run: uv run --frozen python examples/defense.py >> "$GITHUB_STEP_SUMMARY"

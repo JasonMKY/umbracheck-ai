@@ -1,4 +1,6 @@
-# Adapter boundary
+# Training lab adapter boundary
+
+For actual sensor intake see [operations](operations.md). This page describes the isolated lab only.
 
 [VERIFIED: code, 18 December 2026] Start with `examples/events.ndjson` or its CSV twin. Use `umbracheck-ai inspect --inbox examples --format csv`. Only the exact basenames events.csv and events.ndjson are accepted from the trusted CLI. The MCP interface never accepts a path. Include normalized synthetic IDs and epoch seconds. Source labels cover web, api, idp, process and network. See `src/umbracheck_ai/events.py` for the closed enumeration. Never include raw messages, cookies or secrets. Only the local simulator handles a blocklist projection and a generic event envelope. The only webhook sink is lab://review. Real delivery is disabled by construction.
 
