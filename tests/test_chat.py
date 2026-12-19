@@ -30,7 +30,7 @@ def demo():
 def fake(monkeypatch):
     calls = []
 
-    def request(provider, payload=None, *, token=""):
+    def request(provider, payload=None, *, token="", base_url=None):
         if payload is None:
             return {
                 "models": [
@@ -205,7 +205,7 @@ def test_transport(monkeypatch):
     response.read.return_value = b'{"message":{"content":"hello"}}'
     payload = {"model": "example"}
     assert chat_model.request("openai", payload, token="credential")["message"]
-    connection.assert_called_once_with("api.openai.com", timeout=60)
+    connection.assert_called_once_with("api.openai.com", port=None, timeout=90)
     method, path, body, headers = connection.return_value.request.call_args.args
     assert path == "/v1/responses" and method == "POST" and json.loads(body) == payload
     assert headers["Authorization"] == "Bearer credential"
@@ -282,7 +282,7 @@ def test_cli_and_interactive(tmp_path, monkeypatch, capsys, fake):
     monkeypatch.setattr(sys.stdout, "isatty", lambda: True)
     monkeypatch.setattr(chat.shutil, "get_terminal_size", lambda: os.terminal_size((80, 24)))
     answers = iter(
-        ["", "/menu", "0", "/connect", "1", "Write a thank you note", "/offline", "/exit"]
+        ["", "/menu", "0", "/connect", "ollama", "1", "Write a thank you note", "/offline", "/exit"]
     )
     monkeypatch.setattr("builtins.input", lambda _: next(answers))
     terminal = run("start", "--offline")
@@ -356,7 +356,7 @@ def test_unavailable_model(demo, monkeypatch):
         raise ModelError("Unavailable")
 
     monkeypatch.setattr(chat_model, "request", unavailable)
-    assert "Unavailable" in chat.connect(demo)
+    assert "Unavailable" in chat.connect(demo, "ollama")
     assert "#7" in demo.reply("What happened?")
-    monkeypatch.setattr(chat_model, "request", lambda *_: {"models": []})
-    assert "No local models" in chat.connect(demo)
+    monkeypatch.setattr(chat_model, "request", lambda *_, **kw: {"models": []})
+    assert "No local models" in chat.connect(demo, "ollama")
