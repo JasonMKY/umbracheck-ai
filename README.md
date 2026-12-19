@@ -88,7 +88,7 @@ uv run --frozen umbracheck-ai chat --provider ollama --model qwen2.5:0.5b
 
 ## What about AI-assisted attacks?
 
-Misuse of AI security tools such as [HexStrike AI](https://blog.checkpoint.com/executive-insights/hexstrike-ai-when-llms-meet-zero-day-exploitation/) can leave evidence in multiple systems. UmbraCheck AI can correlate supplied agent process and model gateway observations. It cannot determine which framework was used or prove malicious intent. Authorized scans and backups can also trigger findings.
+Misuse of AI security tools can leave evidence in multiple systems. UmbraCheck AI can correlate supplied agent process and model gateway observations. It cannot determine which framework was used or prove malicious intent. Authorized scans and backups can also trigger findings.
 
 The default training lab stays separate. It uses fictional events to show why a revocation receipt alone cannot prove access stopped. Its 21 tools and simulated approvals never operate on the live workspace.
 
