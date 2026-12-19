@@ -1,0 +1,10 @@
+services:
+  lab:
+    build: .
+    network_mode: none
+    read_only: true
+    tmpfs: [/tmp]
+    stdin_open: true
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    command: ["demo"]

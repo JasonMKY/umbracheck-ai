@@ -1,0 +1,15 @@
+# Security policy
+
+ContainCheck is a synthetic, single-user investigation lab. Do not use it to handle secrets, production logs or real response actions. Focus security review on the current default branch.
+
+## Reporting a safety issue
+
+Use **Security → Report a vulnerability** on this repository when private reporting is enabled. See [GitHub’s private reporting instructions](https://docs.github.com/en/code-security/how-tos/report-and-fix-vulnerabilities/privately-reporting-a-security-vulnerability). If the button is absent, open a nonsensitive issue asking for a private reporting channel. Keep technical details private until the maintainer responds. Never put credentials, customer information or sensitive examples in public issues.
+
+Include the commit ID, affected boundary, expected and observed behavior and a minimal example using fictional data. Stop after safe confirmation.
+
+## Handling
+
+Maintainers should confirm receipt privately, triage impact, reproduce on synthetic data, add a regression test, coordinate the fix and agree on disclosure and optional credit. Pause affected releases if a forged authorization, data exposure or unsupported containment decision is confirmed. No guaranteed response time is offered.
+
+See the [threat model](docs/threat-model.md) and [responsible-use guide](RESPONSIBLE_USE.md).
