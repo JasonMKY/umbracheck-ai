@@ -1,5 +1,5 @@
-ContainCheck
-Copyright 2026 ContainCheck contributors
+UmbraCheck AI
+Copyright 2026 UmbraCheck AI contributors
 
 The project code is distributed under the Apache License 2.0.
 This independent project is not endorsed by CISA, the FBI, vendors or framework authors.
@@ -9,10 +9,10 @@ Bundled data and reference labels retain their upstream terms.
 MITRE ATT&CK® names and identifiers, Enterprise 20.1, selected and reformatted.
 © 2026 The MITRE Corporation. This work is reproduced and distributed with the permission of The MITRE Corporation.
 ATT&CK® is a registered trademark of The MITRE Corporation.
-See src/containcheck/data/licenses/MITRE.txt and https://github.com/mitre-attack/attack-stix-data
+See src/umbracheck_ai/data/licenses/MITRE.txt and https://github.com/mitre-attack/attack-stix-data
 
 CISA Known Exploited Vulnerabilities identifiers, 17 December 2026.
-See src/containcheck/data/licenses/KEV.txt and https://github.com/cisagov/kev-data
+See src/umbracheck_ai/data/licenses/KEV.txt and https://github.com/cisagov/kev-data
 
 EPSS data from FIRST.org, Inc. and Empirical Security, 18 December 2026.
 https://www.first.org/epss/data

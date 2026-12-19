@@ -1,23 +1,35 @@
-# ContainCheck
+# UmbraCheck AI
 
-**Did access stop after the block?** ContainCheck is an open-source Model Context Protocol (MCP) server for practicing incident review with fictional security events. It runs locally and requires no API keys or customer logs.
+UmbraCheck AI is an open-source [Model Context Protocol (MCP)](https://modelcontextprotocol.io/docs/2026-07-28/getting-started/intro) server for practicing how to investigate AI-assisted attacks and misuse of MCP tools. It runs locally on fictional data, with no API keys or customer logs.
 
-An identity service accepts a revocation at 09:05 UTC. At 09:08 the application accepts the same session. ContainCheck reports continued access. Remove the application record and the finding changes to insufficient evidence.
+**Can you tell whether a block worked?** In the sample incident, an MCP process launches a scanner and a host contacts a model gateway. At 09:05 UTC an identity provider revokes a session. At 09:08 the application accepts that same session. UmbraCheck AI flags continued access. Take out the application record and the answer changes to insufficient evidence.
 
 [Quickstart](#quickstart) · [MCP clients](#connect-an-mcp-client) · [Tool reference](docs/spec.md) · [Detection catalog](docs/catalog.md) · [Contribute](CONTRIBUTING.md) · [Apache 2.0](LICENSE)
 
-> **Scope** — Synthetic data only. The server has no live scanner, production connector or outbound response mechanism. GitHub hosts the source, docs, examples and workflows. Your client starts a local MCP process.
+## What can it defend against?
+
+Use the lab to practice spotting behavior that could accompany abuse of AI security tools, including frameworks such as [HexStrike AI](https://blog.checkpoint.com/executive-insights/hexstrike-ai-when-llms-meet-zero-day-exploitation/). MCP connects applications to tools. A tool call alone cannot tell you who made it or why.
+
+| Question | What UmbraCheck AI checks | Limit |
+|---|---|---|
+| Did an agent run a scanner? | `detect_agent_runtime_abuse` checks process relationships and unexpected model gateway traffic in sample events. | An authorized security test can look similar. |
+| Could an MCP tool have too much access? | `audit_mcp_estate` reviews two sample configurations for broad permissions, missing authentication and suspicious tool descriptions. | It never inspects your installed servers. |
+| Did access continue after revocation? | `verify_containment` matches the application, account and session before reporting the outcome. | One denial does not prove that every access path closed. |
+
+> **Scope** — The checks use rules and synthetic data. They cannot attribute an attack to a particular framework or establish that AI was involved. UmbraCheck AI does not monitor live traffic or block real attacks. All response actions stay inside the simulation.
 
 ## Quickstart
 
-Download the source from **Code → Download ZIP** or clone the repository. From the extracted project root, use Python 3.12 and [uv](https://docs.astral.sh/uv/getting-started/installation/).
+Use Python 3.12 and [uv](https://docs.astral.sh/uv/getting-started/installation/). If you already downloaded the source, start in the project folder and skip the first two commands.
 
 ```sh
+git clone https://github.com/JasonMKY/umbracheck-ai.git
+cd umbracheck-ai
 uv sync --frozen
 uv run --frozen python examples/review.py
 ```
 
-The example launches a real stdio MCP subprocess and calls `verify_containment` four times. The first setup fetches dependencies. The replay itself runs offline.
+The example starts a local MCP process over stdio, reviews the agent and tool evidence, then checks four session outcomes. The first setup fetches dependencies. The replay itself runs offline.
 
 | Fictional case | What the app recorded | Expected result |
 |---|---|---|
@@ -30,14 +42,14 @@ The example launches a real stdio MCP subprocess and calls `verify_containment` 
 
 ## Connect an MCP client
 
-Use a trusted local checkout. Replace `/absolute/containcheck` with your actual project folder. On Windows you can use forward slashes, for example `C:/Projects/containcheck`. Give your client the full path to uv if it cannot find the executable.
+Use a trusted local checkout. Replace `/absolute/umbracheck-ai` with your actual project folder. On Windows you can use forward slashes, for example `C:/Projects/umbracheck-ai`. Give your client the full path to uv if it cannot find the executable.
 
 ```json
 {
   "mcpServers": {
-    "containcheck": {
+    "umbracheck-ai": {
       "command": "uv",
-      "args": ["run", "--frozen", "--directory", "/absolute/containcheck", "containcheck", "serve"]
+      "args": ["run", "--frozen", "--directory", "/absolute/umbracheck-ai", "umbracheck-ai", "serve"]
     }
   }
 }
@@ -46,14 +58,16 @@ Use a trusted local checkout. Replace `/absolute/containcheck` with your actual 
 For Codex, use the corresponding TOML entry.
 
 ```toml
-[mcp_servers.containcheck]
+[mcp_servers.umbracheck-ai]
 command = "uv"
-args = ["run", "--frozen", "--directory", "/absolute/containcheck", "containcheck", "serve"]
+args = ["run", "--frozen", "--directory", "/absolute/umbracheck-ai", "umbracheck-ai", "serve"]
 ```
+
+If you are upgrading an earlier checkout, run `uv sync --frozen`, update the command and folder in your MCP client, then restart it. The [change log](CHANGELOG.md) lists the new identifiers.
 
 Try this prompt in a connected client.
 
-> Use ContainCheck to review the intrusion and gap cases. Compare their application records, note missing evidence and explain what could change the result. Only use read-only tools.
+> Use UmbraCheck AI to compare the intrusion and scanner cases. Explain which events suggest agent involvement, give a benign explanation and check whether the revoked session still worked. Only use read-only tools.
 
 [More client examples, Docker and authenticated HTTP](docs/clients.md)
 
@@ -96,7 +110,7 @@ By default the response tools have no authority to make changes. Only the separa
 ```sh
 uv run --frozen ruff check src tests evals examples
 uv run --frozen mypy --strict src
-uv run --frozen pytest -q --cov=containcheck --cov-fail-under=85
+uv run --frozen pytest -q --cov=umbracheck_ai --cov-fail-under=85
 uv run --frozen python evals/replay.py
 ```
 

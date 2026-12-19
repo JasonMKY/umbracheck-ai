@@ -7,5 +7,5 @@ COPY src ./src
 RUN uv sync --frozen --no-dev --no-editable --no-cache && useradd --create-home --uid 10001 analyst
 USER 10001
 ENV PYTHONDONTWRITEBYTECODE=1
-ENTRYPOINT ["/app/.venv/bin/containcheck"]
+ENTRYPOINT ["/app/.venv/bin/umbracheck-ai"]
 CMD ["serve"]
