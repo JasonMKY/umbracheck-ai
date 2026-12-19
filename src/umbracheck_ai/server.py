@@ -71,7 +71,7 @@ class Lab(MCPServer[None]):
         )
         super().__init__(
             "UmbraCheck AI",
-            version="0.3.0",
+            version="0.4.0",
             instructions=WARNING,
             auth=auth,
             token_verifier=verifier,
