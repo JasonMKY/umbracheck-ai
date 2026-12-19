@@ -1,8 +1,12 @@
 # Project roadmap
 
+## Conversational assistant
+
+Version 0.4 opens a general-purpose assistant with optional model providers, local investigations and an MCP chat profile. Next, evaluate answer quality, reference accuracy and ambiguity handling with reviewed, fictional conversations. See the [chat guide](docs/chat.md).
+
 ## Operations pilot
 
-Version 0.3 adds a guided console, endpoint monitoring, Wazuh and Defender inputs, expiring indicators, correlated reports and a service-level TCP guard. Operations MCP exposes seven read-only tools and one report prompt. The original synthetic lab stays separate. See the [runbook](docs/operations.md).
+Version 0.3 adds a guided console, endpoint monitoring, Wazuh and Defender inputs, expiring indicators, correlated reports and a service-level TCP guard. The 0.3 operations interface exposed seven read-only tools and one report prompt. The original synthetic lab stays separate. See the [runbook](docs/operations.md).
 
 ## Validation priorities
 

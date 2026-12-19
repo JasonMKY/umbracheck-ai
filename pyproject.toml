@@ -3,8 +3,8 @@ requires = ["hatchling==1.33.0"]
 build-backend = "hatchling.build"
 [project]
 name = "umbracheck-ai"
-version = "0.3.0"
-description = "UmbraCheck AI, local defensive monitoring, threat hunting, incident review and MCP tools"
+version = "0.4.0"
+description = "UmbraCheck AI, a general-purpose chat assistant with defensive security and read-only MCP tools"
 readme = "README.md"
 license = "Apache-2.0"
 requires-python = ">=3.12,<3.15"
