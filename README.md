@@ -21,6 +21,12 @@ Ask UmbraCheck AI to draft a message, explain a technical topic or help plan you
 
 **General AI chat** supports 13 provider options and works with existing MCP chat clients. **Built-in security chat** works immediately with supported questions and a fictional case. It needs no API key. You choose when to connect a model or open real evidence.
 
+## Video demo
+
+Watch UmbraCheck AI investigate a fictional sign-in alert and draft an incident report in this 58-second offline walkthrough.
+
+https://github.com/user-attachments/assets/e45408ab-c5ee-4b5f-b8a2-9fead8bb8149
+
 ## Quickstart
 
 **On Windows**, [install uv](https://docs.astral.sh/uv/getting-started/installation/#winget), [download the ZIP](https://github.com/JasonMKY/umbracheck-ai/archive/refs/heads/main.zip), extract it, then double-click **Start-UmbraCheck.cmd**. Type **/connect** to choose a provider, or press **Enter** to investigate a sample case.
