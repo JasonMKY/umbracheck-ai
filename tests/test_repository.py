@@ -68,3 +68,16 @@ def test_package_and_server_identity():
             assert all(str(r.uri).startswith("umbracheck-ai://lab/") for r in resources)
 
     asyncio.run(check())
+
+
+def test_docker_python_matches_package_support():
+    import tomllib
+
+    from packaging.specifiers import SpecifierSet
+
+    config = tomllib.loads((ROOT / "pyproject.toml").read_text(encoding="utf-8"))
+    supported = SpecifierSet(config["project"]["requires-python"])
+    dockerfile = (ROOT / "Dockerfile").read_text(encoding="utf-8")
+    version = re.search(r"(?m)^FROM python:(\d+\.\d+\.\d+)-", dockerfile)
+    assert version is not None, "Pin a concrete Python version in Dockerfile"
+    assert version.group(1) in supported
