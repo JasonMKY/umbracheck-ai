@@ -338,8 +338,9 @@ class Ledger:
         d = json.loads(row[0])
         timeline = self.db.execute(
             """SELECT body FROM records WHERE peer=? AND asset=?
-            AND kind!='training' AND ts BETWEEN ? AND ? ORDER BY abs(ts-?),seq LIMIT 32""",
-            (d["peer"], d["asset"], d["ts"] - 300, d["ts"] + 300, d["ts"]),
+            AND kind!='training' AND ts BETWEEN ? AND ?
+            ORDER BY (seq=?) DESC,abs(ts-?),seq LIMIT 32""",
+            (d["peer"], d["asset"], d["ts"] - 300, d["ts"] + 300, seq, d["ts"]),
         )
         reviews = self.db.execute(
             """SELECT body FROM records WHERE kind='review' AND peer=? AND asset=?
