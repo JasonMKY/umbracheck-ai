@@ -15,7 +15,7 @@ dependencies = [
 [project.scripts]
 umbracheck-ai = "umbracheck_ai.cli:main"
 [dependency-groups]
-dev = ["pytest==9.2.0","pytest-cov==7.1.0","hypothesis==6.177.1","mypy==2.5.0","ruff==0.17.8","types-PyYAML==6.0.12.20261217","httpx==0.28.1"]
+dev = ["pytest==9.2.0","pytest-cov==7.1.0","hypothesis==6.177.3","mypy==2.5.0","ruff==0.17.8","types-PyYAML==6.0.12.20261217","httpx==0.28.1"]
 [tool.mypy]
 strict=true
 python_version="3.12"
