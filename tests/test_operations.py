@@ -283,6 +283,16 @@ def test_cli(tmp_path, monkeypatch, capsys):
     with pytest.raises(SystemExit):
         cmd("export", dest)
     assert len(dest.read_text().splitlines()) == 2
+    report = tmp_path / "report.md"
+    assert cmd("report", 1, "--output", report)[0]["written"]
+    original = report.read_bytes()
+    assert b"Incident review #1" in original
+    with pytest.raises(SystemExit, match="Output exists"):
+        cmd("report", 1, "--output", report)
+    assert report.read_bytes() == original
+    if os.name == "posix":
+        assert report.stat().st_mode & 0o077 == 0
+        assert dest.stat().st_mode & 0o077 == 0
     src.write_bytes(raw(mcpServers={}))
     assert cmd("audit", src)[0]["servers"] == []
     src.write_bytes(flow(1))

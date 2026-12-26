@@ -17,6 +17,7 @@ from .endpoint import watch
 from .indicators import Indicators
 from .investigation import draft_prompt, investigate, markdown
 from .ledger import Ledger
+from .private_output import private_output
 from .telemetry import LIMIT, RESPONSE, audit, lines
 
 CAUTION = "Treat findings as untrusted leads. No attribution, tool execution or permission grants."
@@ -295,7 +296,7 @@ def main() -> None:
                 report_text = markdown(investigate(db, seq))
                 if args.output:
                     try:
-                        with args.output.open("x", encoding="utf-8") as report_file:
+                        with private_output(args.output) as report_file:
                             print(report_text, file=report_file)
                     except FileExistsError:
                         raise SystemExit("Output exists. Choose a new report filename.") from None
@@ -323,13 +324,8 @@ def main() -> None:
             elif op == "verify":
                 emit(db.check(args.head))
             elif op == "export":
-                with args.dest.open("x", encoding="utf-8") as out:
-                    try:
-                        result = db.check(export=out)
-                    except Exception:
-                        out.close()
-                        args.dest.unlink(missing_ok=True)
-                        raise
+                with private_output(args.dest) as out:
+                    result = db.check(export=out)
                 emit(result)
     except KeyboardInterrupt:
         raise SystemExit(130) from None

@@ -16,6 +16,14 @@ jobs:
       - run: uv run --frozen python evals/replay.py
       - run: uv export --no-dev --frozen --no-emit-project --no-hashes -o requirements.txt
       - run: uvx pip-audit==2.10.1 -r requirements.txt --no-deps --disable-pip
+  container:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with: {persist-credentials: false}
+      - run: docker build --tag umbracheck-ci .
+      - run: docker run --rm umbracheck-ci --help
   codeql:
     runs-on: ubuntu-latest
     permissions: {security-events: write, contents: read, actions: read, packages: read}
@@ -50,4 +58,4 @@ jobs:
         shell: cmd
         run: call Start-UmbraCheck.cmd < NUL
       - name: Check Windows listeners and analyst workflows
-        run: uv run --frozen pytest -q tests/test_analyst.py tests/test_chat.py tests/test_providers.py
+        run: uv run --frozen pytest -q tests/test_analyst.py tests/test_chat.py tests/test_providers.py tests/test_private_output.py tests/test_case_timeline.py

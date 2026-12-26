@@ -31,6 +31,8 @@ def linux_table(path: Path) -> Listeners:
 def windows_table(data: bytes, ipv6: bool) -> Listeners:
     # MIB_TCP[6]ROW_OWNER_PID uses 32-bit DWORDs. The port is in network order.
     size, offset, width = (56, 0, 16) if ipv6 else (24, 4, 4)
+    if len(data) < 4:
+        raise ValueError("short table")
     count = struct.unpack_from("<I", data)[0]
     if len(data) < 4 + count * size:
         raise ValueError("short table")
