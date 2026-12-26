@@ -278,6 +278,9 @@ def test_cli_and_interactive(tmp_path, monkeypatch, capsys, fake):
     with pytest.raises(SystemExit, match="No findings"):
         run("chat", "--file", source, "--ask", "What happened?")
     assert "guided demo" in run("start", "--demo")
+    with pytest.raises(SystemExit) as incompatible:
+        run("start", "--demo", "--menu")
+    assert incompatible.value.code == 2
     monkeypatch.setattr(sys.stdin, "isatty", lambda: True)
     monkeypatch.setattr(sys.stdout, "isatty", lambda: True)
     monkeypatch.setattr(chat.shutil, "get_terminal_size", lambda: os.terminal_size((80, 24)))

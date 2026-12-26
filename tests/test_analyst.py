@@ -149,6 +149,10 @@ def test_time_boundaries_and_focus(db):
 
 def test_windows_parser():
     for v6, size, offset in ((False, 24, 8), (True, 56, 20)):
+        assert endpoint.windows_table(b"\x00" * 4, v6) == set()
+        for length in range(4):
+            with pytest.raises(ValueError, match="short table"):
+                endpoint.windows_table(b"\x00" * length, v6)
         data = bytearray(4 + size)
         struct.pack_into("<I", data, 0, 1)
         struct.pack_into("!H", data, 4 + offset, 443)

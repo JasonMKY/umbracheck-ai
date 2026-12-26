@@ -380,10 +380,11 @@ def main(*, launcher: bool = False) -> None:
         "--ask", metavar="QUESTION", help="Answer once and exit. Avoid secrets in shell history."
     )
     if launcher:
-        parser.add_argument(
+        mode = parser.add_mutually_exclusive_group()
+        mode.add_argument(
             "--demo", action="store_true", help="Run the original fictional walkthrough and exit"
         )
-        parser.add_argument(
+        mode.add_argument(
             "--menu", action="store_true", help="Open the file review and configuration menu"
         )
     args = parser.parse_args(sys.argv[2:])
@@ -417,7 +418,10 @@ def main(*, launcher: bool = False) -> None:
     if launcher and args.menu:
         if not interactive:
             parser.error("--menu needs an interactive terminal")
-        menu()
+        try:
+            menu()
+        except (EOFError, KeyboardInterrupt):
+            print("\nExited.")
         return
     if launcher and not interactive and len(sys.argv) == 2:
         demo()
